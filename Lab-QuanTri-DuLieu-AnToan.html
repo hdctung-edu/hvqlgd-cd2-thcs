@@ -1,0 +1,3408 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="briefing">
+  <title>Phòng Lab Mô phỏng Ngày 2 — Quản trị Tinh gọn, Dữ liệu Chuẩn &amp; An toàn Số (THCS)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Briefing style palette */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --tertiary: #785008;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      --font-headline: 'Source Serif 4', Georgia, serif;
+      --font-body: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.04em;
+
+      /* Shared semantic & foundation tokens */
+      --positive: #2b6e52;
+      --positive-bg: #e7f3ed;
+      --warning: #8a5300;
+      --warning-bg: #fef3d6;
+      --error-bg: #fdecec;
+      --secondary-bg: #e6f0f3;
+      --locked-bg: #efede6;
+      --focus: #1f4e5f;
+
+      /* Tool scale */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2.5px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-xl);
+    }
+    .page-shell * { min-width: 0; }
+
+    /* Dossier Header */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .dossier-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      letter-spacing: 0.02em;
+    }
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.12;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      color: var(--secondary);
+      margin: var(--space-sm) 0 0 0;
+      max-width: 78ch;
+    }
+
+    /* Command Center: Role Switcher + Progress + Badges */
+    .command-panel {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-top: var(--section-rule);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .command-top-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .panel-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--secondary);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      margin: 0 0 var(--space-sm) 0;
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .role-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .role-btn:hover {
+      background: var(--surface-container);
+    }
+    .role-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-container);
+    }
+    .role-btn-title {
+      font-weight: 700;
+      font-size: var(--body-size);
+    }
+    .role-btn-sub {
+      font-size: var(--label-size);
+      opacity: 0.85;
+    }
+    .role-brief {
+      margin-top: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border-left: 3px solid var(--secondary);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+    }
+
+    /* Progress & Badges */
+    .progress-box {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-radius: var(--rounded-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .progress-num {
+      font-family: var(--font-headline);
+      font-size: 1.5rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--secondary);
+    }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--positive);
+      width: 0%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .badge-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .badge-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .badge-card.is-earned {
+      background: var(--positive-bg);
+      border-color: var(--positive);
+    }
+    .badge-status {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+    .badge-card.is-earned .badge-status {
+      color: var(--positive);
+    }
+    .badge-name {
+      font-weight: 700;
+      font-size: 0.875rem;
+      line-height: 1.25;
+    }
+
+    /* Jump Bar */
+    .station-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--card-border);
+    }
+    .station-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .jump-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      text-decoration: none;
+      color: var(--on-surface);
+      font-weight: 600;
+      font-size: 0.875rem;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .jump-pill:hover {
+      background: var(--surface-container-high);
+    }
+
+    /* Buttons & Controls */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), opacity var(--dur-micro) var(--ease-out);
+    }
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--secondary);
+    }
+    .btn-secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+    .btn-accent {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-accent:hover:not(:disabled) {
+      background: var(--data-2);
+    }
+    .btn-danger {
+      background: var(--error);
+      color: var(--on-error);
+    }
+    .btn-positive {
+      background: var(--positive);
+      color: var(--on-error);
+    }
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.8125rem;
+    }
+
+    /* Station Sections */
+    .station-section {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--section-rule);
+    }
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      margin: var(--space-xs) 0 0 0;
+    }
+    .section-desc {
+      margin: var(--space-xs) 0 0 0;
+      color: var(--on-surface-variant);
+      max-width: 72ch;
+    }
+    .module-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .module-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--card-border);
+      padding-bottom: var(--space-sm);
+    }
+    .module-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0;
+    }
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
+    .status-chip.is-ok {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+    .status-chip.is-warn {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+    .status-chip.is-err {
+      background: var(--error-bg);
+      color: var(--error);
+    }
+
+    /* Inline Alerts & Least-Privilege Lock Banner */
+    .inline-alert {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .inline-alert.is-info {
+      background: var(--secondary-bg);
+      border-left: 3px solid var(--secondary);
+      color: var(--on-surface);
+    }
+    .inline-alert.is-warn {
+      background: var(--warning-bg);
+      border-left: 3px solid var(--warning);
+      color: var(--on-surface);
+    }
+    .inline-alert.is-err {
+      background: var(--error-bg);
+      border-left: 3px solid var(--error);
+      color: var(--error);
+    }
+    .inline-alert.is-ok {
+      background: var(--positive-bg);
+      border-left: 3px solid var(--positive);
+      color: var(--positive);
+    }
+    .lock-banner {
+      background: var(--locked-bg);
+      border: 1px dashed var(--on-surface-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+    }
+
+    /* Station 1A: 3-Step Lean Interlock */
+    .lean-steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .lean-step-box {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .lean-step-box.is-done {
+      border-color: var(--positive);
+      background: var(--positive-bg);
+    }
+    .lean-step-box.is-locked {
+      opacity: 0.72;
+      background: var(--locked-bg);
+    }
+    .check-list {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+    .check-item input[type="checkbox"] {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--secondary);
+      flex-shrink: 0;
+    }
+
+    /* Station 1B: eOffice 4 steps */
+    .eoffice-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .eoffice-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: space-between;
+    }
+    .eoffice-card.is-current {
+      border: 2px solid var(--secondary);
+      background: var(--surface-container-low);
+    }
+    .eoffice-card.is-completed {
+      border-color: var(--positive);
+      background: var(--positive-bg);
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .compare-tile {
+      padding: var(--space-md);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      cursor: pointer;
+      text-align: left;
+    }
+    .compare-tile.is-selected {
+      background: var(--secondary-bg);
+      border-color: var(--secondary);
+    }
+
+    /* Station 1C: KPI Pairing */
+    .kpi-grid {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      gap: var(--space-md);
+      align-items: end;
+      padding: var(--space-md);
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+    }
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+    .form-select, .form-input, .form-textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+    }
+    .form-select {
+      padding-right: var(--space-xl);
+    }
+    .form-textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    /* Station 1D: Kanban */
+    .kanban-board {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .kanban-col {
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+      min-height: 240px;
+    }
+    .kanban-col-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      padding-bottom: var(--space-xs);
+      border-bottom: var(--section-rule);
+    }
+    .kanban-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .kanban-card.is-locked-card {
+      background: var(--locked-bg);
+      opacity: 0.85;
+    }
+    .kanban-card-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+    .kanban-add-row {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    /* Station 2: 4-Layer Architecture & De an 06 */
+    .two-col-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+    .layer-stack {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .layer-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      background: var(--background);
+      border: var(--card-border);
+      border-left: 4px solid var(--secondary);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      text-align: left;
+    }
+    .layer-btn.is-active {
+      background: var(--secondary-bg);
+      border-color: var(--secondary);
+    }
+    .de06-steps {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .de06-btn {
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      text-align: left;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .de06-btn.is-active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }
+
+    /* Station 2B: Spreadsheet Lab */
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: 2px;
+      gap: 2px;
+    }
+    .mode-tab {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-md);
+      border: none;
+      background: transparent;
+      border-radius: var(--badge-radius);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.8125rem;
+    }
+    .mode-tab.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .meter-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .meter-tile {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .meter-tile.is-clean {
+      background: var(--positive-bg);
+      border-color: var(--positive);
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--card-border);
+      border-radius: var(--rounded);
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      background: var(--surface-container-low);
+    }
+    table.data-table th {
+      background: var(--surface-container);
+      border-bottom: var(--section-rule);
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+    }
+    table.data-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--card-border);
+      vertical-align: middle;
+    }
+    .cell-dirty {
+      background: var(--error-bg);
+      color: var(--error);
+      font-family: var(--font-label);
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: var(--badge-radius);
+      display: inline-block;
+    }
+    .cell-clean {
+      background: var(--positive-bg);
+      color: var(--positive);
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: var(--badge-radius);
+      display: inline-block;
+    }
+    .formula-bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto;
+      gap: var(--space-sm);
+      align-items: end;
+      padding: var(--space-md);
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+    }
+    .hint-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .hint-chip {
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--badge-radius);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .hint-chip:hover {
+      background: var(--secondary-bg);
+    }
+
+    /* Station 2C & 2D */
+    .card-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .diag-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .diag-card.is-solved {
+      border-color: var(--positive);
+    }
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+    .choice-btn:hover {
+      background: var(--surface-container);
+    }
+    .choice-btn.is-correct {
+      background: var(--positive-bg);
+      border-color: var(--positive);
+      font-weight: 600;
+    }
+    .choice-btn.is-wrong {
+      background: var(--error-bg);
+      border-color: var(--error);
+    }
+
+    /* Station 3: 72h Countdown & Security */
+    .countdown-banner {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .countdown-clock {
+      font-family: var(--font-label);
+      font-size: clamp(1.75rem, 1.5rem + 1vw, 2.5rem);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary-container);
+    }
+    .incident-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .incident-tab {
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      text-align: left;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .incident-tab.is-active {
+      border: 2px solid var(--secondary);
+      background: var(--secondary-bg);
+    }
+    .incident-tab.is-resolved {
+      border-color: var(--positive);
+      background: var(--positive-bg);
+    }
+
+    .security-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .toggle-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+    }
+    .toggle-card.is-on {
+      background: var(--positive-bg);
+      border-color: var(--positive);
+    }
+
+    /* Cyberbullying 4-link chain */
+    .chain-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .chain-slot {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .chain-slot.is-valid {
+      background: var(--positive-bg);
+      border-color: var(--positive);
+    }
+
+    /* Peer Review & Export */
+    .rubric-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(160px, 1fr) 90px;
+      gap: var(--space-md);
+      align-items: center;
+      padding: var(--space-md);
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+    }
+    .preview-box {
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      white-space: pre-wrap;
+      max-height: 280px;
+      overflow-y: auto;
+      line-height: 1.5;
+    }
+
+    .matrix-highlight {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 700;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 960px) {
+      .command-top-grid,
+      .two-col-split,
+      .lean-steps,
+      .kanban-board,
+      .eoffice-grid,
+      .incident-tabs,
+      .chain-grid {
+        grid-template-columns: 1fr;
+      }
+      .role-grid,
+      .meter-4,
+      .card-grid-2,
+      .security-grid,
+      .compare-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .formula-bar,
+      .kanban-add-row,
+      .kpi-row,
+      .rubric-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-shell {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .role-grid,
+      .badge-row,
+      .meter-4,
+      .card-grid-2,
+      .security-grid,
+      .compare-grid,
+      .de06-steps {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <!-- DOSSIER HEADER -->
+    <header>
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">CHUYÊN ĐỀ NGÀY 2 • CẤP THCS</span>
+          <span class="dossier-meta">MÔ PHỎNG KHÔNG CẦN TÀI KHOẢN THẬT • NĐ 30/2020 • ĐỀ ÁN 06 • NĐ 13/2023 • TT 18/2026</span>
+        </div>
+        <span class="dossier-meta">HỌC LIỆU THỰC HÀNH CÁN BỘ QUẢN LÝ</span>
+      </div>
+      <h1 class="title">Phòng Thực hành Quản trị Số, Dữ liệu Chuẩn hóa &amp; An toàn Thông tin</h1>
+      <p class="standfirst">
+        Môi trường giả lập đóng vai 6 chức danh trường THCS — giúp Hiệu trưởng, Phó Hiệu trưởng luyện tập eOffice, Kanban, làm sạch dữ liệu Đề án 06 và xử lý sự cố 72 giờ ngay trên trình duyệt, xuất thẳng Sản phẩm (3) và (4) nộp LMS.
+      </p>
+    </header>
+
+    <!-- COMMAND CENTER: ROLE SWITCHER + PROGRESS + BADGES -->
+    <section class="command-panel" aria-label="Bảng điều khiển vai trò và tiến độ">
+      <div class="command-top-grid">
+        <div>
+          <p class="panel-kicker">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            THANH ĐÓNG VAI ĐA TÀI KHOẢN (NGUYÊN TẮC ĐẶC QUYỀN TỐI THIỂU)
+          </p>
+          <div class="role-grid" id="role-switcher">
+            <button type="button" class="role-btn is-active" data-role="hieu_truong" onclick="switchRole('hieu_truong')">
+              <span class="role-btn-title">Hiệu trưởng</span>
+              <span class="role-btn-sub">Toàn quyền điều hành &amp; ký số</span>
+            </button>
+            <button type="button" class="role-btn" data-role="pho_ht" onclick="switchRole('pho_ht')">
+              <span class="role-btn-title">Phó Hiệu trưởng</span>
+              <span class="role-btn-sub">Chuyên môn, KTT, Kanban</span>
+            </button>
+            <button type="button" class="role-btn" data-role="van_thu" onclick="switchRole('van_thu')">
+              <span class="role-btn-title">Văn thư</span>
+              <span class="role-btn-sub">Tiếp nhận, cấp số &amp; lưu trữ</span>
+            </button>
+            <button type="button" class="role-btn" data-role="ke_toan" onclick="switchRole('ke_toan')">
+              <span class="role-btn-title">Kế toán</span>
+              <span class="role-btn-sub">Tài chính &amp; sao lưu 3-2-1</span>
+            </button>
+            <button type="button" class="role-btn" data-role="gvcn" onclick="switchRole('gvcn')">
+              <span class="role-btn-title">GVCN</span>
+              <span class="role-btn-sub">Hồ sơ lớp &amp; phòng bắt nạt</span>
+            </button>
+            <button type="button" class="role-btn" data-role="gvbm" onclick="switchRole('gvbm')">
+              <span class="role-btn-title">GVBM</span>
+              <span class="role-btn-sub">Sổ điểm bộ môn &amp; giáo án</span>
+            </button>
+          </div>
+          <div class="role-brief" id="role-brief-box"></div>
+        </div>
+
+        <div class="progress-box">
+          <div class="progress-header">
+            <span class="panel-kicker" style="margin:0;">TIẾN ĐỘ &amp; HUY HIỆU NĂNG LỰC 3 CHẶNG</span>
+            <span class="progress-num" id="overall-pct">0%</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="overall-progressbar">
+            <div class="progress-fill" id="overall-fill"></div>
+          </div>
+          <div class="dossier-meta" id="overall-count-text">0 / 12 nhiệm vụ thực hành hoàn tất</div>
+          <div class="badge-row">
+            <div class="badge-card" id="badge-1">
+              <span class="badge-status">CHẶNG 1 • KHÓA</span>
+              <span class="badge-name">Kiến trúc sư Tinh gọn</span>
+            </div>
+            <div class="badge-card" id="badge-2">
+              <span class="badge-status">CHẶNG 2 • KHÓA</span>
+              <span class="badge-name">Bác sĩ Dữ liệu Sạch</span>
+            </div>
+            <div class="badge-card" id="badge-3">
+              <span class="badge-status">CHẶNG 3 • KHÓA</span>
+              <span class="badge-name">Người gác cổng An toàn Số</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="station-nav" aria-label="Điều hướng nhanh các trạm">
+        <div class="station-links">
+          <a href="#station-1" class="jump-pill">01. Tinh gọn &amp; eOffice</a>
+          <a href="#station-2" class="jump-pill">02. Bác sĩ Dữ liệu</a>
+          <a href="#station-3" class="jump-pill">03. Phòng thủ 72 giờ</a>
+          <a href="#peer-review" class="jump-pill">04. Soi chéo Rubric</a>
+          <a href="#portfolio-export" class="jump-pill">05. Đóng gói LMS</a>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="reset-all-btn" onclick="handleResetAll(this)">Đặt lại toàn bộ mô phỏng</button>
+      </nav>
+    </section>
+
+    <!-- STATION 1: QUẢN TRỊ TINH GỌN, eOFFICE, KPIs & KANBAN -->
+    <section class="station-section" id="station-1">
+      <div class="section-header">
+        <div>
+          <span class="dossier-pill">TRẠM 1 • MỤC 5</span>
+          <h2 class="section-title">Quản trị Tinh gọn (Lean), eOffice, KPIs &amp; Kanban Học kỳ II THCS</h2>
+          <p class="section-desc">Thực hành chuẩn hóa quy trình trước khi số hóa, xử lý văn bản 4 khâu theo Nghị định 30/2020/NĐ-CP, lắp ghép KPIs minh chứng tự nhiên và điều hành Kanban theo đúng vai trò đang chọn.</p>
+        </div>
+        <span class="status-chip" id="st1-summary-chip">0 / 4 mô-đun hoàn thành</span>
+      </div>
+
+      <!-- 1A: 3-Step Lean Interlock -->
+      <article class="module-card">
+        <div class="module-head">
+          <h3 class="module-title">1A. Khóa liên hoàn 3 bước: Tinh giản (Simplify) → Chuẩn hóa (Standardize) → Số hóa (Digitize)</h3>
+          <span class="status-chip" id="lean-status-chip">Đang ở Bước 1</span>
+        </div>
+        <div id="lean-feedback" class="inline-alert is-info">
+          <span><strong>Quy tắc khóa liên hoàn:</strong> Hãy chọn cắt bỏ ít nhất 3 loại lãng phí hành chính ở Bước 1 trước khi mở khóa Bước 2 và Bước 3.</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="attemptJumpToDigitize()">Thử bấm thẳng sang Số hóa</button>
+        </div>
+        <div class="lean-steps">
+          <div class="lean-step-box" id="lean-box-1">
+            <div class="panel-kicker" style="margin:0;">BƯỚC 1: TINH GIẢN (SIMPLIFY)</div>
+            <p style="margin:0;font-size:0.875rem;">Đánh dấu tối thiểu <strong>03 lãng phí</strong> tại trường THCS cần cắt bỏ ngay:</p>
+            <div class="check-list" id="waste-checklist"></div>
+          </div>
+          <div class="lean-step-box is-locked" id="lean-box-2">
+            <div class="panel-kicker" style="margin:0;">BƯỚC 2: CHUẨN HÓA (STANDARDIZE)</div>
+            <p style="margin:0;font-size:0.875rem;">Thiết lập Quy trình thao tác chuẩn (SOP) trước khi đưa lên phần mềm:</p>
+            <div class="check-list" id="sop-checklist"></div>
+          </div>
+          <div class="lean-step-box is-locked" id="lean-box-3">
+            <div class="panel-kicker" style="margin:0;">BƯỚC 3: SỐ HÓA &amp; TỰ ĐỘNG HÓA</div>
+            <p style="margin:0;font-size:0.875rem;">Kích hoạt vận hành đồng bộ trên eOffice &amp; Google Workspace / M365:</p>
+            <button type="button" class="btn btn-primary" id="btn-activate-digitize" onclick="activateDigitizeStep()">Kích hoạt Số hóa &amp; Tự động hóa</button>
+            <div id="digitize-result" class="dossier-meta"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 1B: eOffice 4-Step + Remote Signing -->
+      <article class="module-card">
+        <div class="module-head">
+          <h3 class="module-title">1B. Mô phỏng 4 khâu eOffice &amp; Chữ ký số từ xa (Nghị định 30/2020/NĐ-CP)</h3>
+          <span class="status-chip" id="eoffice-status-chip">Khâu 1 / 4</span>
+        </div>
+        <div id="eoffice-role-alert" class="inline-alert is-info">
+          <span>Hồ sơ thực hành: <strong>Kế hoạch Ôn thi vào lớp 10 &amp; Kiểm tra giữa kỳ II cấp THCS</strong>. Hãy đổi vai trò ở thanh trên để thực hiện đúng thẩm quyền từng khâu.</span>
+        </div>
+        <div class="eoffice-grid" id="eoffice-steps-grid"></div>
+        <div class="compare-grid">
+          <button type="button" class="compare-tile" id="sign-usb" onclick="selectSigningMode('usb')">
+            <div class="panel-kicker" style="margin:0 0 var(--space-xs) 0;">PHƯƠNG THỨC TRUYỀN THỐNG</div>
+            <strong>USB Token cắm máy tính</strong>
+            <p style="margin:var(--space-xs) 0 0 0;font-size:0.875rem;color:var(--on-surface-variant);">Phải mang USB cắm vào laptop mới ký được, dễ quên hoặc lỗi driver khi GVBM ký hàng loạt học bạ số cuối kỳ.</p>
+          </button>
+          <button type="button" class="compare-tile is-selected" id="sign-remote" onclick="selectSigningMode('remote')">
+            <div class="panel-kicker" style="margin:0 0 var(--space-xs) 0;">XU HƯỚNG KHUYẾN NGHỊ</div>
+            <strong>Chữ ký số từ xa (Remote Signing: SmartCA / MySign)</strong>
+            <p style="margin:var(--space-xs) 0 0 0;font-size:0.875rem;color:var(--on-surface-variant);">Ký qua điện thoại bằng FaceID/vân tay, cho phép <strong>ký lô hàng trăm học bạ điện tử TT 22/2021</strong> trong vài phút mọi lúc mọi nơi.</p>
+          </button>
+        </div>
+      </article>
+
+      <!-- 1C: KPIs & Natural Digital Evidence -->
+      <article class="module-card">
+        <div class="module-head">
+          <h3 class="module-title">1C. Xưởng Lắp ghép KPIs &amp; Minh chứng số tự nhiên</h3>
+          <span class="status-chip" id="kpi-status-chip">0 / 4 cặp đúng</span>
+        </div>
+        <div id="kpi-feedback" class="inline-alert is-info">
+          <span><strong>Nguyên tắc cốt lõi:</strong> Nối mỗi nhóm KPIs thi đua THCS với đúng nguồn minh chứng trích xuất tự nhiên từ hệ thống — tránh bẫy "chụp ảnh màn hình" hoặc "in giấy hình thức".</span>
+        </div>
+        <div class="kpi-grid" id="kpi-pairing-list"></div>
+      </article>
+
+      <!-- 1D: Kanban Semester II THCS -->
+      <article class="module-card">
+        <div class="module-head">
+          <h3 class="module-title">1D. Bảng điều hành Kanban Học kỳ II cấp THCS (Phân quyền theo vai trò)</h3>
+          <span class="status-chip" id="kanban-status-chip">0 thẻ hoàn thành</span>
+        </div>
+        <div id="kanban-role-notice" class="inline-alert is-info"></div>
+        <div class="kanban-add-row" id="kanban-add-box">
+          <div class="field-group">
+            <label class="field-label" for="kanban-new-title">THÊM ĐẦU VIỆC HỌC KỲ II MỚI</label>
+            <input type="text" id="kanban-new-title" class="form-input" placeholder="Ví dụ: Rà soát hồ sơ xét tốt nghiệp THCS khối 9">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="kanban-new-owner">ĐẦU MỐI PHỤ TRÁCH</label>
+            <select id="kanban-new-owner" class="form-select">
+              <option value="hieu_truong">Hiệu trưởng</option>
+              <option value="pho_ht">Phó Hiệu trưởng</option>
+              <option value="van_thu">Văn thư</option>
+              <option value="gvcn">GVCN</option>
+              <option value="gvbm">GVBM</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary" id="kanban-add-btn" onclick="addKanbanCard()">Thêm thẻ việc</button>
+        </div>
+        <div class="kanban-board" id="kanban-board"></div>
+      </article>
+    </section>
+
+    <!-- STATION 2: BÁC SĨ DỮ LIỆU & LIÊN THÔNG HỆ SINH THÁI -->
+    <section class="station-section" id="station-2">
+      <div class="section-header">
+        <div>
+          <span class="dossier-pill">TRẠM 2 • MỤC 6</span>
+          <h2 class="section-title">Bác sĩ Dữ liệu &amp; Liên thông Hệ sinh thái Đề án 06</h2>
+          <p class="section-desc">Khám phá kiến trúc 4 lớp "Nhập 1 lần – Dùng nhiều nơi", thực hành làm sạch dữ liệu chuẩn Đúng – Đủ – Sạch – Sống ở 2 chế độ (1 chạm và gõ lệnh), bắt bệnh tình huống THCS và chuyển đổi 100% hồ sơ điện tử.</p>
+        </div>
+        <span class="status-chip" id="st2-summary-chip">0 / 4 mô-đun hoàn thành</span>
+      </div>
+
+      <!-- 2A: 4-Layer Architecture & De an 06 -->
+      <article class="module-card">
+        <div class="module-head">
+          <h3 class="module-title">2A. Kiến trúc Hệ sinh thái 4 lớp &amp; 4 bước xác thực Mã định danh Đề án 06</h3>
+          <span class="status-chip is-ok" id="arch-status-chip">Đã khám phá</span>
+        </div>
+        <div class="two-col-split">
+          <div>
+            <p class="panel-kicker">BẤM TỪNG LỚP ĐỂ XEM LUỒNG DỮ LIỆU TỪ LÕI GỐC</p>
+            <div class="layer-stack" id="layer-stack"></div>
+            <div id="layer-detail-box" class="role-brief" style="margin-top:var(--space-sm);"></div>
+          </div>
+          <div>
+            <p class="panel-kicker">4 BƯỚC XÁC THỰC ĐỊNH DANH ĐỀ ÁN 06 (CSDL.MOET.GOV.VN)</p>
+            <div class="de06-steps" id="de06-steps"></div>
+            <div id="de06-detail-box" class="role-brief" style="margin-top:var(--space-sm);"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2B: Spreadsheet Data Cleaning Simulator -->
+      <article class="module-card">
+        <div class="module-head">
+          <h3 class="module-title">2B. Trình giả lập Bảng tính Làm sạch Dữ liệu THCS ("Bác sĩ Dữ liệu Sạch")</h3>
+          <div class="mode-switch" role="group" aria-label="Chế độ thực hành bảng tính">
+            <button type="button" class="mode-tab is-active" id="mode-btn-tap" onclick="setSheetMode('tap')">Chế độ 1 chạm (Cơ bản)</button>
+            <button type="button" class="mode-tab" id="mode-btn-cmd" onclick="setSheetMode('cmd')">Thử thách gõ lệnh (Nâng cao)</button>
+          </div>
+        </div>
+
+        <div id="sheet-role-lock"></div>
+
+        <div class="meter-4" id="four-standards-meter"></div>
+
+        <div id="cmd-mode-panel" class="hidden">
+          <div class="formula-bar">
+            <div class="field-group">
+              <label class="field-label" for="cmd-row-select">CHỌN DÒNG LỖI CẦN XỬ LÝ</label>
+              <select id="cmd-row-select" class="form-select"></select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="cmd-formula-input">NHẬP HÀM / CÔNG CỤ CHUẨN HÓA</label>
+              <input type="text" id="cmd-formula-input" class="form-input" placeholder="Ví dụ: =TRIM(PROPER(B2)) hoặc Data Validation">
+            </div>
+            <button type="button" class="btn btn-primary" id="cmd-run-btn" onclick="runSheetCommand()">Thực thi lệnh</button>
+          </div>
+          <div style="margin-top:var(--space-sm);display:grid;gap:var(--space-xs);">
+            <span class="field-label">GỢI Ý HÀM CHUẨN (BẤM ĐỂ ĐIỀN NHANH):</span>
+            <div class="hint-chips">
+              <button type="button" class="hint-chip" onclick="fillSheetPreset(0)">=TRIM(PROPER(B2))</button>
+              <button type="button" class="hint-chip" onclick="fillSheetPreset(1)">Data Validation (DD/MM/YYYY)</button>
+              <button type="button" class="hint-chip" onclick="fillSheetPreset(2)">Remove Duplicates</button>
+              <button type="button" class="hint-chip" onclick="fillSheetPreset(3)">=COUNTBLANK(E2:E6)</button>
+              <button type="button" class="hint-chip" onclick="fillSheetPreset(4)">Cập nhật biến động 24-48h</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="sheet-feedback" class="inline-alert is-info">
+          <span>Chọn các nút làm sạch trên từng dòng lỗi (Chế độ 1 chạm) hoặc chuyển sang <strong>Thử thách gõ lệnh</strong> để đạt 100% chuẩn <strong>Đúng – Đủ – Sạch – Sống</strong>.</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Mã HS</th>
+                <th>Họ và tên (B)</th>
+                <th>Ngày sinh (C)</th>
+                <th>Mã định danh Đề án 06 (D)</th>
+                <th>SĐT Phụ huynh (E)</th>
+                <th>Trạng thái (F)</th>
+                <th>Chẩn đoán &amp; Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="sheet-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- 2C: THCS Diagnostic Cards -->
+      <article class="module-card">
+        <div class="module-head">
+          <h3 class="module-title">2C. Thẻ bắt bệnh 04 tình huống dữ liệu thực tế cấp THCS</h3>
+          <span class="status-chip" id="diag-status-chip">0 / 4 ca đã xử lý</span>
+        </div>
+        <div class="card-grid-2" id="diag-cards-grid"></div>
+      </article>
+
+      <!-- 2D: 100% Electronic Records Directory -->
+      <article class="module-card">
+        <div class="module-head">
+          <h3 class="module-title">2D. Danh mục 100% Hồ sơ chuyên môn điện tử thay thế sổ giấy THCS</h3>
+          <span class="status-chip" id="erecs-status-chip">0 / 5 nhóm đã chuyển đổi</span>
+        </div>
+        <div id="erecs-impact-bar" class="inline-alert is-info">
+          <span>Đánh dấu các loại sổ sách giấy trường THCS của bạn cam kết bãi bỏ khi đã vận hành trên hệ thống điện tử ký số:</span>
+          <strong id="erecs-savings-text">Tiết kiệm ước tính: 0 giờ/tháng • 0 ram giấy/năm</strong>
+        </div>
+        <div class="check-list" id="erecs-checklist"></div>
+      </article>
+    </section>
+
+    <!-- STATION 3: PHÒNG THỦ 72 GIỜ & PHÂN QUYỀN NHÂN SỰ -->
+    <section class="station-section" id="station-3">
+      <div class="section-header">
+        <div>
+          <span class="dossier-pill">TRẠM 3 • MỤC 7</span>
+          <h2 class="section-title">Phòng thủ 72 giờ (NĐ 13/2023), Bảo mật Hạ tầng &amp; Chống Bắt nạt Trực tuyến</h2>
+          <p class="section-desc">Ứng phó khẩn cấp 04 kịch bản tấn công mạng trong khung thời hạn 72 giờ theo Nghị định 13/2023/NĐ-CP, cấu hình 4 nguyên tắc vàng bảo mật, thu hồi quyền nhân sự chuyển công tác và lắp ghép lưu đồ bảo vệ học sinh THCS theo TT 18/2026.</p>
+        </div>
+        <span class="status-chip" id="st3-summary-chip">0 / 4 mô-đun hoàn thành</span>
+      </div>
+
+      <!-- 3A: 72-Hour Countdown & 4 Cyber Incidents -->
+      <article class="module-card">
+        <div class="module-head">
+          <h3 class="module-title">3A. Đồng hồ Đếm ngược 72 giờ &amp; Xử lý 04 Kịch bản Tấn công mạng (Nghị định 13/2023/NĐ-CP)</h3>
+          <span class="status-chip" id="incident-status-chip">0 / 4 kịch bản đã xử lý</span>
+        </div>
+
+        <div class="countdown-banner">
+          <div>
+            <div class="dossier-pill" style="display:inline-block;margin-bottom:var(--space-xs);">NGHĨA VỤ PHÁP LÝ TRẺ EM &lt; 16 TUỔI</div>
+            <div style="font-weight:700;font-size:1.05rem;">Thời hạn Hiệu trưởng báo cáo Cục An ninh mạng (Bộ Công an) khi rò rỉ dữ liệu</div>
+            <div id="countdown-sub" style="font-size:0.875rem;opacity:0.88;">Chọn một kịch bản sự cố bên dưới để kích hoạt quy trình ứng phó và chốt thời gian tuân thủ.</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="countdown-clock" id="countdown-clock">72:00:00</div>
+            <div class="dossier-meta" style="color:var(--on-primary);" id="countdown-state-label">ĐỒNG HỒ SẴN SÀNG</div>
+          </div>
+        </div>
+
+        <div class="incident-tabs" id="incident-tabs"></div>
+        <div id="incident-workspace" class="role-brief" style="background:var(--background);border-left-width:4px;"></div>
+      </article>
+
+      <!-- 3B: 4 Golden Security Rules -->
+      <article class="module-card">
+        <div class="module-head">
+          <h3 class="module-title">3B. Bảng Cấu hình 04 Nguyên tắc Vàng Bảo mật Hạ tầng Số</h3>
+          <span class="status-chip" id="sec-score-chip">Mức bảo mật: 0%</span>
+        </div>
+        <div class="security-grid" id="security-toggles-grid"></div>
+      </article>
+
+      <!-- 3C: Access Matrix & Revoke Same-Day -->
+      <article class="module-card">
+        <div class="module-head">
+          <h3 class="module-title">3C. Ma trận Phân quyền Đặc quyền Tối thiểu &amp; Thu hồi quyền tức thì</h3>
+          <span class="status-chip" id="revoke-status-chip">Chưa thu hồi tài khoản cũ</span>
+        </div>
+
+        <div id="offboarding-alert" class="inline-alert is-err">
+          <div>
+            <strong>⚠ Cảnh báo Rủi ro Nội bộ:</strong> Cô <strong>Nguyễn Thị H.</strong> (GVBM Ngữ văn, Phó Admin Fanpage) đã nhận quyết định chuyển công tác từ hôm nay nhưng tài khoản SIS, Drive dùng chung và quyền Admin Fanpage <strong>vẫn đang hoạt động</strong>!
+          </div>
+          <button type="button" class="btn btn-danger" id="btn-revoke-access" onclick="revokeDepartingStaff()">Thu hồi quyền ngay trong ngày</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" id="access-matrix-table">
+            <thead>
+              <tr>
+                <th>Hệ thống / Kho dữ liệu THCS</th>
+                <th data-col-role="hieu_truong">Hiệu trưởng</th>
+                <th data-col-role="pho_ht">Phó HT</th>
+                <th data-col-role="van_thu">Văn thư</th>
+                <th data-col-role="ke_toan">Kế toán</th>
+                <th data-col-role="gvcn">GVCN</th>
+                <th data-col-role="gvbm">GVBM</th>
+              </tr>
+            </thead>
+            <tbody id="access-matrix-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- 3D: 4-Link Cyberbullying Flowchart -->
+      <article class="module-card">
+        <div class="module-head">
+          <h3 class="module-title">3D. Lưu đồ Lắp ghép 4 Mắt xích Phòng chống Bắt nạt Trực tuyến (TT 18/2026/TT-BGDĐT)</h3>
+          <span class="status-chip" id="chain-status-chip">Chưa sắp xếp đúng thứ tự</span>
+        </div>
+        <div id="chain-feedback" class="inline-alert is-info">
+          <span>Hãy sắp xếp 04 mắt xích phối hợp theo đúng trình tự xử lý chuẩn sư phạm – pháp lý (từ phát hiện tại lớp đến can thiệp Tổng đài 111), sau đó bấm <strong>Kiểm tra lưu đồ</strong>.</span>
+          <div style="display:flex;gap:var(--space-xs);">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="shuffleCyberChain()">Trộn lại để thử thách</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="verifyCyberChain()">Kiểm tra lưu đồ</button>
+          </div>
+        </div>
+        <div class="chain-grid" id="cyber-chain-grid"></div>
+      </article>
+    </section>
+
+    <!-- 4. PEER REVIEW RUBRIC -->
+    <section class="station-section" id="peer-review">
+      <div class="section-header">
+        <div>
+          <span class="dossier-pill">SOI CHÉO • ĐÁNH GIÁ QUÁ TRÌNH</span>
+          <h2 class="section-title">Chế độ Soi chéo Giữa các Nhóm &amp; Bảng chấm Rubric 3 Trọng số</h2>
+          <p class="section-desc">Thực hành chấm chéo sản phẩm giữa các trường THCS theo đúng 3 trọng số của khóa bồi dưỡng: 30% Tiến độ &amp; Cấu phần • 30% Pháp lý &amp; An toàn dữ liệu • 40% Sát thực tế cấp THCS.</p>
+        </div>
+        <span class="status-chip" id="rubric-score-chip">Điểm trọng số: 0.0 / 10</span>
+      </div>
+
+      <article class="module-card">
+        <div class="module-head">
+          <div class="field-group" style="min-width:260px;">
+            <label class="field-label" for="peer-target-select">CHỌN ĐỐI TƯỢNG ĐANG SOI CHÉO</label>
+            <select id="peer-target-select" class="form-select" onchange="switchPeerTarget(this.value)">
+              <option value="group_a">Nhóm THCS Cụm 1 (Mẫu soi chéo — có lỗi ẩn về bảo mật &amp; chụp ảnh minh chứng)</option>
+              <option value="group_b">Nhóm THCS Cụm 2 (Mẫu soi chéo — làm tốt Kanban &amp; Đề án 06)</option>
+              <option value="self">Tự đánh giá Sản phẩm Nhóm trường mình</option>
+            </select>
+          </div>
+          <span class="status-chip is-ok" id="rubric-grade-chip">Chưa xếp loại</span>
+        </div>
+
+        <div id="peer-sample-dossier" class="role-brief"></div>
+
+        <div style="display:grid;gap:var(--space-sm);">
+          <div class="rubric-row">
+            <div>
+              <strong>1. Đúng tiến độ &amp; Đầy đủ cấu phần (30%)</strong>
+              <div style="font-size:0.875rem;color:var(--on-surface-variant);">Có đủ Sản phẩm (3): Bảng Kanban + Form báo cáo tự động; Sản phẩm (4): Dữ liệu sạch + Quy chế bảo mật &amp; Phân quyền.</div>
+            </div>
+            <div>
+              <label class="field-label" for="rubric-slider-0">KÉO THANG ĐIỂM (0–10)</label>
+              <input type="range" id="rubric-slider-0" min="0" max="10" step="0.5" value="8" style="width:100%;" oninput="syncRubricFromSlider(0, this.value)">
+            </div>
+            <div>
+              <label class="field-label" for="rubric-num-0">ĐIỂM</label>
+              <input type="number" id="rubric-num-0" class="form-input" min="0" max="10" step="0.5" value="8" oninput="syncRubricFromNumber(0, this.value)">
+            </div>
+          </div>
+
+          <div class="rubric-row">
+            <div>
+              <strong>2. Chính xác pháp lý &amp; An toàn dữ liệu (30%)</strong>
+              <div style="font-size:0.875rem;color:var(--on-surface-variant);">Tuân thủ NĐ 30/2020, Đề án 06, NĐ 13/2023 (trẻ &lt;16 tuổi, báo cáo 72h); không rò rỉ SĐT/CCCD công khai.</div>
+            </div>
+            <div>
+              <label class="field-label" for="rubric-slider-1">KÉO THANG ĐIỂM (0–10)</label>
+              <input type="range" id="rubric-slider-1" min="0" max="10" step="0.5" value="8" style="width:100%;" oninput="syncRubricFromSlider(1, this.value)">
+            </div>
+            <div>
+              <label class="field-label" for="rubric-num-1">ĐIỂM</label>
+              <input type="number" id="rubric-num-1" class="form-input" min="0" max="10" step="0.5" value="8" oninput="syncRubricFromNumber(1, this.value)">
+            </div>
+          </div>
+
+          <div class="rubric-row">
+            <div>
+              <strong>3. Sát thực tế đặc thù cấp THCS (40%)</strong>
+              <div style="font-size:0.875rem;color:var(--on-surface-variant);">Giải quyết trúng điểm nghẽn THCS: Học bạ số TT 22/2021, ôn thi vào 10, lỗi chuyển trường CSDL, phòng chống bắt nạt mạng.</div>
+            </div>
+            <div>
+              <label class="field-label" for="rubric-slider-2">KÉO THANG ĐIỂM (0–10)</label>
+              <input type="range" id="rubric-slider-2" min="0" max="10" step="0.5" value="8.5" style="width:100%;" oninput="syncRubricFromSlider(2, this.value)">
+            </div>
+            <div>
+              <label class="field-label" for="rubric-num-2">ĐIỂM</label>
+              <input type="number" id="rubric-num-2" class="form-input" min="0" max="10" step="0.5" value="8.5" oninput="syncRubricFromNumber(2, this.value)">
+            </div>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <div class="field-group">
+            <label class="field-label" for="peer-strengths">ĐIỂM SÁNG CẦN NHÂN RỘNG</label>
+            <textarea id="peer-strengths" class="form-textarea" placeholder="Ghi nhận điểm làm tốt của nhóm bạn hoặc đơn vị mình..." oninput="updatePeerNotes()"></textarea>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="peer-improvements">KHUYẾN NGHỊ HOÀN THIỆN</label>
+            <textarea id="peer-improvements" class="form-textarea" placeholder="Chỉ ra rủi ro pháp lý/dữ liệu hoặc điểm cần tinh giản thêm..." oninput="updatePeerNotes()"></textarea>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 5. PORTFOLIO PACKAGING & 1-CLICK LMS EXPORT -->
+    <section class="station-section" id="portfolio-export">
+      <div class="section-header">
+        <div>
+          <span class="dossier-pill">NỘP BÀI LMS • SẢN PHẨM (3) &amp; (4)</span>
+          <h2 class="section-title">Đóng gói &amp; Tải về 1 chạm Bản nháp Sản phẩm Ngày 2</h2>
+          <p class="section-desc">Hệ thống tự động tổng hợp toàn bộ kết quả thực hành từ Trạm 1, Trạm 2, Trạm 3 và Phiếu soi chéo thành bộ hồ sơ chuẩn mực sẵn sàng nộp lên LMS.</p>
+        </div>
+      </div>
+
+      <article class="module-card">
+        <div class="compare-grid">
+          <div class="field-group">
+            <label class="field-label" for="export-school">TÊN TRƯỜNG THCS / ĐƠN VỊ CÔNG TÁC</label>
+            <input type="text" id="export-school" class="form-input" value="Trường THCS Thực hành Sư phạm" oninput="updateExportMeta()">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="export-author">HỌ TÊN &amp; CHỨC VỤ HỌC VIÊN</label>
+            <input type="text" id="export-author" class="form-input" value="Hiệu trưởng / Phó Hiệu trưởng THCS" oninput="updateExportMeta()">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="export-preview">XEM TRƯỚC NỘI DUNG ĐÓNG GÓI SẢN PHẨM (3) VÀ (4)</label>
+          <pre id="export-preview" class="preview-box"></pre>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:var(--space-sm);align-items:center;">
+          <button type="button" class="btn btn-primary" onclick="downloadLmsPortfolio()">Đóng gói &amp; Tải về Trọn bộ Sản phẩm (3) + (4) (.txt)</button>
+          <button type="button" class="btn btn-accent" onclick="downloadCleanCsv()">Tải tệp Dữ liệu Làm sạch Đề án 06 (.csv)</button>
+          <span id="export-toast" class="dossier-meta"></span>
+        </div>
+      </article>
+    </section>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* ========= STATIC REFERENCE DATA ========= */
+    const ROLES = {
+      hieu_truong: {
+        label: `Hiệu trưởng`,
+        summary: `Toàn quyền phê duyệt eOffice (Khâu 2 & 4), điều phối Kanban toàn trường, sửa/khóa dữ liệu Đề án 06, cấu hình bảo mật, thu hồi quyền nhân sự và ký báo cáo 72h gửi Bộ Công an (NĐ 13/2023).`
+      },
+      pho_ht: {
+        label: `Phó Hiệu trưởng`,
+        summary: `Phân luồng chỉ đạo văn bản chuyên môn (eOffice Khâu 2), điều phối Kanban Học kỳ II và kiểm tra dữ liệu hồ sơ học sinh. Không được thu hồi tài khoản toàn trường hoặc ký báo cáo pháp lý thay Hiệu trưởng.`
+      },
+      van_thu: {
+        label: `Văn thư`,
+        summary: `Thực hiện Khâu 1 (Tiếp nhận, scan PDF/A) và Khâu 4 (Cấp số, đóng dấu số cơ quan, lưu trữ) trên eOffice; hỗ trợ xác thực hồ sơ định danh. Bị khóa quyền phê duyệt chuyên môn, bảng điểm GV và tài chính kế toán.`
+      },
+      ke_toan: {
+        label: `Kế toán`,
+        summary: `Quản lý hồ sơ tài chính, thu chi không tiền mặt và sao lưu 3-2-1 dữ liệu kế toán. Bị khóa quyền sửa dữ liệu định danh học sinh, sổ điểm và điều hành Kanban chuyên môn.`
+      },
+      gvcn: {
+        label: `GVCN`,
+        summary: `Soạn trình văn bản/kế hoạch lớp (eOffice Khâu 3), cập nhật biến động học sinh lớp chủ nhiệm, di chuyển thẻ Kanban lớp và kích hoạt Mắt xích 1 phòng chống bắt nạt trực tuyến.`
+      },
+      gvbm: {
+        label: `GVBM`,
+        summary: `Soạn giáo án, trình kế hoạch ôn thi (eOffice Khâu 3), di chuyển thẻ Kanban bộ môn và nhập điểm đúng hạn. Bị khóa quyền sửa dữ liệu định danh cá nhân Đề án 06 và cấu hình an ninh trường.`
+      }
+    };
+
+    const WASTES = [
+      { id: `w1`, text: `1. In ấn, sao chụp trùng lặp nhiều bản lưu tủ` },
+      { id: `w2`, text: `2. Chờ đợi lãnh đạo có mặt trực tiếp để ký giấy` },
+      { id: `w3`, text: `3. GV nhập lặp lại cùng thông tin HS lên nhiều file Excel` },
+      { id: `w4`, text: `4. Cộng tay báo cáo nhiều tầng (GV → Tổ → Văn thư → BGH)` },
+      { id: `w5`, text: `5. Lục kho hàng giờ tìm hồ sơ giấy, minh chứng kiểm định` },
+      { id: `w6`, text: `6. Họp hành trực tiếp một chiều chỉ để rà soát tiến độ` },
+      { id: `w7`, text: `7. Sai thể thức/số liệu ở khâu cuối phải in ký lại từ đầu` }
+    ];
+
+    const SOPS = [
+      { id: `s1`, text: `Thống nhất 1 biểu mẫu điện tử duy nhất – 1 đầu mối chịu trách nhiệm` },
+      { id: `s2`, text: `Ấn định mốc thời hạn chuẩn (VD: hoàn thành nhập điểm trước 17h thứ Sáu)` },
+      { id: `s3`, text: `Bãi bỏ hoàn toàn giáo án giấy & sổ điểm giấy khi đã ký số trên hệ thống` }
+    ];
+
+    const EOFFICE_STEPS = [
+      {
+        step: 1,
+        title: `1. Tiếp nhận & Số hóa`,
+        roles: [`van_thu`],
+        roleText: `Văn thư`,
+        actionText: `Scan PDF/A & Trình lãnh đạo`,
+        desc: `Quét công văn chỉ đạo kỳ thi vào lớp 10 thành PDF/A rõ nét, nhập trích yếu và chuyển luồng trong ngày.`
+      },
+      {
+        step: 2,
+        title: `2. Phân luồng & Chỉ đạo`,
+        roles: [`hieu_truong`, `pho_ht`],
+        roleText: `Hiệu trưởng / PHT`,
+        actionText: `Ghi chỉ đạo & Giao hạn`,
+        desc: `Xem văn bản trên di động/máy tính, giao Tổ KHTN-KHXH & GVCN chủ trì và ấn định hạn hoàn thành.`
+      },
+      {
+        step: 3,
+        title: `3. Soạn thảo & Trình ký`,
+        roles: [`gvcn`, `gvbm`, `pho_ht`],
+        roleText: `GVCN / GVBM / PHT`,
+        actionText: `Nộp dự thảo đúng NĐ 30`,
+        desc: `Soạn Kế hoạch ôn thi vào 10 đúng thể thức Nghị định 30/2020/NĐ-CP, đính kèm tệp gốc trình ký điện tử.`
+      },
+      {
+        step: 4,
+        title: `4. Ký số & Phát hành`,
+        roles: [`hieu_truong`, `van_thu`],
+        roleText: `Hiệu trưởng ký + Văn thư phát hành`,
+        actionText: `Ký số & Lưu trữ điện tử`,
+        desc: `Hiệu trưởng ký số cá nhân (SmartCA); Văn thư cấp số, ký số cơ quan và phát hành trên trục liên thông.`
+      }
+    ];
+
+    const KPI_ITEMS = [
+      {
+        id: `kpi1`,
+        name: `1. Kỷ luật cập nhật dữ liệu & Hồ sơ điện tử (100% đúng hạn)`,
+        correct: `ev_sis`
+      },
+      {
+        id: `kpi2`,
+        name: `2. Đổi mới dạy học & Đóng góp học liệu số dùng chung`,
+        correct: `ev_lms`
+      },
+      {
+        id: `kpi3`,
+        name: `3. Tương tác số kịp thời, văn minh với Phụ huynh & Học sinh`,
+        correct: `ev_enet`
+      },
+      {
+        id: `kpi4`,
+        name: `4. Tự học bồi dưỡng & Hỗ trợ đồng nghiệp (Mentoring)`,
+        correct: `ev_temis`
+      }
+    ];
+
+    const KPI_EVIDENCE_OPTIONS = [
+      { value: ``, label: `-- Chọn nguồn minh chứng --` },
+      { value: `ev_sis`, label: `Thống kê nhật ký từ SMAS/VnEdu/EMIS & lịch sử nộp tệp eOffice/Drive` },
+      { value: `ev_lms`, label: `Kho học liệu số nhà trường, nhật ký LMS & phiếu dự giờ điện tử` },
+      { value: `ev_enet`, label: `Thống kê tương tác chính thức trên eNetViet / Zalo OA nhà trường` },
+      { value: `ev_temis`, label: `Chứng nhận hoàn thành LMS/TEMIS & biên bản sinh hoạt tổ CM điện tử` },
+      { value: `trap_screenshot`, label: `[Bẫy] Yêu cầu GV chụp ảnh màn hình Zalo/LMS nộp cuối tháng` },
+      { value: `trap_paper`, label: `[Bẫy] In biên bản sinh hoạt tổ và bảng điểm ra giấy đóng dấu lưu tủ` }
+    ];
+
+    const INITIAL_KANBAN = [
+      { id: `k1`, title: `Phân tích phổ điểm & chia nhóm Ôn thi vào lớp 10`, col: `todo`, owner: `pho_ht` },
+      { id: `k2`, title: `Soạn ma trận đề Kiểm tra giữa kỳ II (4 mức độ)`, col: `doing`, owner: `gvbm` },
+      { id: `k3`, title: `Triển khai Hoạt động trải nghiệm – hướng nghiệp khối 8–9`, col: `todo`, owner: `gvcn` },
+      { id: `k4`, title: `Rà soát thể thức công văn & lưu trữ văn bản đến HKII`, col: `doing`, owner: `van_thu` },
+      { id: `k5`, title: `Ban hành lịch kiểm tra nội bộ & khóa học bạ số TT 22/2021`, col: `done`, owner: `hieu_truong` }
+    ];
+
+    const ARCH_LAYERS = [
+      {
+        id: `l4`,
+        title: `Lớp 4: Cổng Tương tác & Dịch vụ Cộng đồng`,
+        tools: `eNetViet, Zalo OA, Cổng TTĐT, Thanh toán không tiền mặt`,
+        detail: `Tự động gửi thông báo điểm danh, kết quả học tập, hóa đơn điện tử học phí và tiếp nhận phản hồi 2 chiều minh bạch mà không cần GV nhắn tin thủ công.`
+      },
+      {
+        id: `l3`,
+        title: `Lớp 3: Nền tảng Dạy học & Khảo thí số`,
+        tools: `LMS, Kho học liệu số, Ngân hàng câu hỏi & Chấm thi`,
+        detail: `Đồng bộ danh sách lớp/tài khoản một lần (SSO) từ Lớp 1; tự động trả kết quả kiểm tra định kỳ về sổ điểm điện tử.`
+      },
+      {
+        id: `l2`,
+        title: `Lớp 2: Hệ thống Hồ sơ & Học bạ Điện tử`,
+        tools: `Sổ điểm điện tử, Học bạ số (XML/PDF ký số), Sổ đăng bộ số`,
+        detail: `Kế thừa trực tiếp điểm số, kết quả rèn luyện từ lớp lõi; tích hợp Chữ ký số GVBM, GVCN, Hiệu trưởng và dấu số nhà trường.`
+      },
+      {
+        id: `l1`,
+        title: `Lớp 1: Lõi Quản trị Nhà trường (School Core SIS)`,
+        tools: `SMAS / VnEdu / MISA EMIS — Nguồn dữ liệu gốc duy nhất`,
+        detail: `Single Source of Truth: Thực hiện kỷ luật "Nhập 1 lần – Dùng nhiều nơi", đồng bộ API trực tiếp lên CSDL ngành (csdl.moet.gov.vn).`
+      }
+    ];
+
+    const DE06_STEPS = [
+      {
+        step: 1,
+        title: `Bước 1: Thu thập & Đối chiếu gốc`,
+        detail: `Thu thập Số định danh cá nhân/CCCD, họ tên, ngày sinh, nơi thường trú qua biểu mẫu số; đối chiếu chéo bản sao Giấy khai sinh/CCCD.`
+      },
+      {
+        step: 2,
+        title: `Bước 2: Đối soát tự động CSDL ngành`,
+        detail: `Nhập dữ liệu lên SMAS/VnEdu/MISA EMIS và chạy lệnh đồng bộ đối soát tự động với CSDL ngành (csdl.moet.gov.vn).`
+      },
+      {
+        step: 3,
+        title: `Bước 3: Hiệu chỉnh sai lệch liên ngành`,
+        detail: `Trích xuất danh sách báo "Sai lệch thông tin" hoặc "Chưa xác thực"; phối hợp phụ huynh và Công an xã/phường chỉnh thông tin gốc dân cư.`
+      },
+      {
+        step: 4,
+        title: `Bước 4: Khóa mã định danh duy nhất`,
+        detail: `Xác lập mã định danh chuẩn xuyên suốt quá trình học THCS của học sinh, phục vụ học bạ số và tuyển sinh vào lớp 10 trực tuyến.`
+      }
+    ];
+
+    const INITIAL_SHEET_ROWS = [
+      {
+        id: `HS-9A-01`,
+        name: `  trần   bảo  ngọc `,
+        cleanName: `Trần Bảo Ngọc`,
+        dob: `14/03/2011`,
+        cleanDob: `14/03/2011`,
+        pid: `001311004521`,
+        cleanPid: `001311004521`,
+        phone: `0912345678`,
+        cleanPhone: `0912345678`,
+        status: `Đang học`,
+        cleanStatus: `Đang học`,
+        issueType: `casing`,
+        pillar: `SẠCH`,
+        hint: `Lỗi khoảng trắng thừa & chữ thường`,
+        tapLabel: `TRIM + PROPER`,
+        acceptedCmds: [`trim`, `proper`],
+        fixed: false
+      },
+      {
+        id: `HS-9A-02`,
+        name: `Nguyễn Đức Minh`,
+        cleanName: `Nguyễn Đức Minh`,
+        dob: `2011.08.24`,
+        cleanDob: `24/08/2011`,
+        pid: `001211007734`,
+        cleanPid: `001211007734`,
+        phone: `0987654321`,
+        cleanPhone: `0987654321`,
+        status: `Đang học`,
+        cleanStatus: `Đang học`,
+        issueType: `date`,
+        pillar: `ĐÚNG`,
+        hint: `Sai định dạng ngày (cần DD/MM/YYYY)`,
+        tapLabel: `Data Validation`,
+        acceptedCmds: [`validation`, `dd/mm/yyyy`],
+        fixed: false
+      },
+      {
+        id: `HS-9A-03`,
+        name: `Phạm Gia Huy (Chuyển đến)`,
+        cleanName: `Phạm Gia Huy`,
+        dob: `05/11/2011`,
+        cleanDob: `05/11/2011`,
+        pid: `TRÙNG: 001211008912`,
+        cleanPid: `001211008912 (Duy nhất)`,
+        phone: `0904112233`,
+        cleanPhone: `0904112233`,
+        status: `Đang học`,
+        cleanStatus: `Đang học`,
+        issueType: `duplicate`,
+        pillar: `SẠCH`,
+        hint: `Trùng mã định danh do chuyển trường chưa cắt`,
+        tapLabel: `Remove Duplicates`,
+        acceptedCmds: [`duplicate`, `removeduplicates`, `remove duplicates`],
+        fixed: false
+      },
+      {
+        id: `HS-9A-04`,
+        name: `Lê Thảo Vy`,
+        cleanName: `Lê Thảo Vy`,
+        dob: `19/06/2011`,
+        cleanDob: `19/06/2011`,
+        pid: `001311009901`,
+        cleanPid: `001311009901`,
+        phone: `[Ô TRỐNG]`,
+        cleanPhone: `0978223344 (Đã bổ sung)`,
+        status: `Đang học`,
+        cleanStatus: `Đang học`,
+        issueType: `blank`,
+        pillar: `ĐỦ`,
+        hint: `Thiếu trường bắt buộc SĐT liên hệ PH`,
+        tapLabel: `COUNTBLANK + Điền đủ`,
+        acceptedCmds: [`countblank`, `filter`, `blanks`],
+        fixed: false
+      },
+      {
+        id: `HS-9A-05`,
+        name: `Vũ Hoàng Nam`,
+        cleanName: `Vũ Hoàng Nam`,
+        dob: `02/02/2011`,
+        cleanDob: `02/02/2011`,
+        pid: `001211003345`,
+        cleanPid: `001211003345`,
+        phone: `0936554433`,
+        cleanPhone: `0936554433`,
+        status: `Treo tên (Đã chuyển T10)`,
+        cleanStatus: `Đã chuyển đi (Cập nhật <48h)`,
+        issueType: `stale`,
+        pillar: `SỐNG`,
+        hint: `Chưa cập nhật biến động trong 24–48 giờ`,
+        tapLabel: `Cập nhật 24–48h`,
+        acceptedCmds: [`24`, `48`, `biến động`, `sống`],
+        fixed: false
+      }
+    ];
+
+    const DIAG_CASES = [
+      {
+        id: `d1`,
+        title: `Ca 1: Lỗi chuyển đi / chuyển đến`,
+        symptom: `Em Nguyễn Văn A chuyển từ THCS X sang, khi nhập vào SMAS báo lỗi "Mã định danh đang hoạt động tại đơn vị khác".`,
+        options: [
+          `Tạo thêm một mã HS tạm thời mới để cho em A có điểm thi giữa kỳ.`,
+          `Liên hệ trường cũ thực hiện cắt chuyển điện tử trên CSDL ngành trước khi tiếp nhận đúng quy trình.`,
+          `Xóa hẳn hồ sơ học bạ cũ của em A và nhập lại từ đầu.`
+        ],
+        correctIdx: 1,
+        explanation: `Chuẩn SẠCH & Đề án 06 nghiêm cấm tạo mã định danh trùng; phải cắt chuyển điện tử liên thông giữa 2 trường.`
+      },
+      {
+        id: `d2`,
+        title: `Ca 2: Lệch mã định danh Đề án 06`,
+        symptom: `Hệ thống đối soát csdl.moet.gov.vn báo "Sai lệch ngày sinh" giữa hồ sơ trường và CSDL quốc gia về dân cư.`,
+        options: [
+          `Tự ý sửa ngày sinh trên phần mềm trường cho khớp bất kể Giấy khai sinh ghi gì.`,
+          `Kiểm tra đối chiếu Giấy khai sinh gốc, phối hợp phụ huynh & Công an xã/phường chỉnh thông tin gốc dân cư.`,
+          `Bỏ trống ô mã định danh để hệ thống không báo lỗi nữa.`
+        ],
+        correctIdx: 1,
+        explanation: `Theo quy trình 4 bước Đề án 06, phải đối chiếu hồ sơ gốc và phối hợp Công an xã/phường hiệu chỉnh chính xác.`
+      },
+      {
+        id: `d3`,
+        title: `Ca 3: Lỗi khóa Học bạ số (TT 22/2021)`,
+        symptom: `Cuối năm học, Hiệu trưởng không thể thực hiện ký số khóa lô học bạ điện tử lớp 9A trên hệ thống.`,
+        options: [
+          `In toàn bộ học bạ lớp 9A ra giấy đóng dấu đỏ thay thế.`,
+          `Kiểm tra báo cáo tiến độ hoàn thành: phát hiện 01 GVBM chưa nhập đủ nhận xét và ký số xác nhận môn học.`,
+          `Nhờ Văn thư lấy tài khoản của GVBM để nhập thay.`
+        ],
+        correctIdx: 1,
+        explanation: `Học bạ số đòi hỏi đủ chữ ký số theo thứ tự của GVBM, GVCN trước khi Hiệu trưởng ký khóa lô; không chia sẻ mật khẩu.`
+      },
+      {
+        id: `d4`,
+        title: `Ca 4: Vi phạm chuẩn SỐNG (24–48h)`,
+        symptom: `Học sinh lớp 8B đã có quyết định thôi học/bảo lưu từ đầu tháng nhưng đến cuối kỳ vẫn còn tên trên danh sách thi.`,
+        options: [
+          `Chờ cuối năm học tổng kết rồi mới xóa tên một thể.`,
+          `Quy định bắt buộc Văn thư & GVCN cập nhật biến động lên SIS trong vòng 24–48 giờ kể từ khi có quyết định.`,
+          `Để tên lại để không làm giảm sĩ số thi đua của lớp.`
+        ],
+        correctIdx: 1,
+        explanation: `Tiêu chuẩn SỐNG yêu cầu dữ liệu phản ánh biến động tức thời (24–48h) để mọi thống kê tỷ lệ chuyên cần, phổ điểm chính xác.`
+      }
+    ];
+
+    const ERECS_ITEMS = [
+      { id: `er1`, name: `Sổ Đăng bộ điện tử & Học bạ số (XML/PDF ký số TT 22/2021)`, hours: 12, reams: 18 },
+      { id: `er2`, name: `Sổ gọi tên và ghi điểm điện tử trên SMAS / VnEdu / MISA EMIS`, hours: 16, reams: 12 },
+      { id: `er3`, name: `Kế hoạch giáo dục & Kế hoạch bài dạy (Giáo án) ký duyệt trên Drive / eOffice`, hours: 20, reams: 35 },
+      { id: `er4`, name: `Sổ chủ nhiệm, Sổ dự giờ, Sổ sinh hoạt tổ chuyên môn điện tử`, hours: 10, reams: 10 },
+      { id: `er5`, name: `Sổ quản lý văn bản đến – đi & hồ sơ lưu trữ điện tử trên eOffice`, hours: 14, reams: 15 }
+    ];
+
+    const INCIDENTS = [
+      {
+        id: `inc1`,
+        title: `1. Tấn công giả mạo (Phishing)`,
+        severity: `Cao • Nguy cơ mất tài khoản quản trị`,
+        desc: `Văn thư nhận được tin nhắn Zalo mạo danh Sở GD&ĐT gửi đường link lạ yêu cầu đăng nhập lại tài khoản quản trị SMAS/Email công vụ để cập nhật gấp.`,
+        steps: [
+          `Cảnh báo toàn trường KHÔNG bấm vào link lạ, kiểm tra tên miền chính thức và thu hồi phiên đăng nhập nghi ngờ.`,
+          `Bật/kiểm tra xác thực 2 lớp (2FA) bằng Authenticator cho 100% tài khoản EMIS, SMAS, Email công vụ.`,
+          `Nếu đã lỡ nhập mật khẩu làm lộ dữ liệu: Hiệu trưởng lập hồ sơ báo cáo Cục An ninh mạng (Bộ Công an) trong vòng 72 giờ.`
+        ]
+      },
+      {
+        id: `inc2`,
+        title: `2. Mã độc tống tiền (Ransomware)`,
+        severity: `Nghiêm trọng • Tê liệt dữ liệu máy văn phòng`,
+        desc: `Máy tính kế toán/văn thư cài phần mềm bẻ khóa (crack) hoặc mở USB lạ khiến toàn bộ ổ cứng chứa dữ liệu nhân sự, kế toán bị mã hóa đòi tiền chuộc.`,
+        steps: [
+          `Ngắt ngay cáp mạng LAN và Wi-Fi máy bị nhiễm để cô lập mã độc không lây sang máy khác trong trường.`,
+          `KHÔNG trả tiền chuộc; khôi phục dữ liệu sạch từ bản sao lưu ngoại tuyến chuẩn 3-2-1 và gỡ bỏ toàn bộ phần mềm crack.`,
+          `Hiệu trưởng đánh giá mức độ lộ lọt dữ liệu cá nhân (NĐ 13/2023) và gửi báo cáo cơ quan chức năng trong 72 giờ.`
+        ]
+      },
+      {
+        id: `inc3`,
+        title: `3. Chiếm quyền Fanpage / Zalo trường`,
+        severity: `Khẩn cấp • Khủng hoảng lừa đảo phụ huynh`,
+        desc: `Kẻ gian chiếm quyền Admin Fanpage Facebook của trường THCS và đăng thông báo giả mạo thu tiền bảo hiểm/học thêm qua tài khoản cá nhân.`,
+        steps: [
+          `Phát ngay thông báo khẩn trên các kênh chính thức còn kiểm soát (eNetViet, Website .edu.vn, nhóm GVCN) cảnh báo phụ huynh không chuyển tiền.`,
+          `Thực hiện quy trình khôi phục tài khoản, tách biệt tài khoản cá nhân và phân quyền tối thiểu 02 Admin tin cậy có 2FA.`,
+          `Hiệu trưởng phối hợp Công an địa phương xử lý lừa đảo và báo cáo sự cố theo quy định trong vòng 72 giờ.`
+        ]
+      },
+      {
+        id: `inc4`,
+        title: `4. Rò rỉ file Google Drive công khai`,
+        severity: `Vi phạm NĐ 13/2023 • Lộ dữ liệu trẻ < 16 tuổi`,
+        desc: `Phát hiện bảng tính Google Sheets danh sách học sinh khối 6–9 kèm số CCCD, SĐT phụ huynh và diện chính sách đang để chế độ "Bất kỳ ai có liên kết đều xem được".`,
+        steps: [
+          `Chuyển ngay quyền chia sẻ tệp về "Hạn chế (Restricted)", chỉ cấp quyền theo từng email công vụ định danh cụ thể.`,
+          `Rà soát nhật ký truy cập tệp, cảnh báo phụ huynh đề phòng cuộc gọi giả mạo cấp cứu/đóng học phí.`,
+          `Hiệu trưởng thực hiện nghĩa vụ thông báo sự cố rò rỉ dữ liệu trẻ em tới Cục An ninh mạng (Bộ Công an) trong vòng 72 giờ.`
+        ]
+      }
+    ];
+
+    const SECURITY_RULES = [
+      { id: `sec1`, title: `1. Mật khẩu mạnh (≥12 ký tự) & Xác thực 2FA 100%`, desc: `Kích hoạt Authenticator cho EMIS, SMAS, Email, Drive, Fanpage.` },
+      { id: `sec2`, title: `2. Sao lưu dữ liệu chuẩn 3-2-1`, desc: `3 bản sao • 2 loại phương tiện (NAS + Cloud mã hóa) • 1 bản ngoài trường.` },
+      { id: `sec3`, title: `3. Tách riêng mạng Wi-Fi nội bộ`, desc: `Tách biệt Wi-Fi Hành chính/Kế toán với Wi-Fi dành cho Học sinh & Khách.` },
+      { id: `sec4`, title: `4. Nói không với Crack & Khóa máy chung`, desc: `Dùng phần mềm bản quyền, đăng xuất ngay sau khi dùng máy phòng hội đồng.` }
+    ];
+
+    const ACCESS_MATRIX = [
+      {
+        system: `SIS Lõi & Mã định danh Đề án 06`,
+        perms: { hieu_truong: `Toàn quyền`, pho_ht: `Xem/Duyệt`, van_thu: `Cập nhật HS`, ke_toan: `Cấm sửa`, gvcn: `Xem/Sửa lớp`, gvbm: `Cấm truy cập` }
+      },
+      {
+        system: `Sổ điểm & Học bạ điện tử (TT 22/2021)`,
+        perms: { hieu_truong: `Ký khóa sổ`, pho_ht: `Kiểm tra`, van_thu: `Đóng dấu số`, ke_toan: `Cấm truy cập`, gvcn: `Ký lớp CN`, gvbm: `Nhập/Ký môn` }
+      },
+      {
+        system: `eOffice & Kho văn bản ký số`,
+        perms: { hieu_truong: `Ký số/Phê duyệt`, pho_ht: `Phân luồng`, van_thu: `Tiếp nhận/Cấp số`, ke_toan: `Nộp tờ trình`, gvcn: `Trình KH lớp`, gvbm: `Trình KH tổ` }
+      },
+      {
+        system: `Hồ sơ Tài chính & Thu chi không tiền mặt`,
+        perms: { hieu_truong: `Duyệt chi`, pho_ht: `Xem báo cáo`, van_thu: `Cấm truy cập`, ke_toan: `Toàn quyền NV`, gvcn: `Cấm truy cập`, gvbm: `Cấm truy cập` }
+      },
+      {
+        system: `Hồ sơ Tâm lý học đường & Dữ liệu nhạy cảm`,
+        perms: { hieu_truong: `Giám sát cao nhất`, pho_ht: `Phối hợp bảo mật`, van_thu: `Cấm truy cập`, ke_toan: `Cấm truy cập`, gvcn: `Phối hợp lớp`, gvbm: `Cấm truy cập` }
+      },
+      {
+        system: `Quản trị Fanpage & Zalo OA nhà trường`,
+        perms: { hieu_truong: `Admin chính (2FA)`, pho_ht: `Biên tập viên`, van_thu: `Đăng thông báo`, ke_toan: `Cấm truy cập`, gvcn: `Gửi tin bài`, gvbm: `Gửi tin bài` }
+      }
+    ];
+
+    const CYBER_LINKS_CORRECT = [
+      { id: `c1`, title: `GVCN`, role: `Phát hiện sớm & Tiếp nhận ban đầu`, desc: `Quan sát biểu hiện bất thường, giữ bí mật thông tin HS, không phê bình công khai trên nhóm Zalo lớp.` },
+      { id: `c2`, title: `Tổ Tư vấn tâm lý học đường`, role: `Can thiệp sư phạm & Thu chứng cứ số`, desc: `Trấn an tâm lý HS, hướng dẫn chụp lưu bằng chứng bắt nạt mạng và đánh giá mức độ tổn thương.` },
+      { id: `c3`, title: `Gia đình (Cha mẹ học sinh)`, role: `Đồng hành & Giám sát lành mạnh`, desc: `Thông tin kịp thời tới phụ huynh để phối hợp bảo vệ con tại nhà, tránh trách mắng cực đoan.` },
+      { id: `c4`, title: `Tổng đài 111 & Công an địa phương`, role: `Can thiệp pháp lý khẩn cấp`, desc: `Kích hoạt ngay khi vụ việc có dấu hiệu đe dọa tính mạng, tống tiền hoặc phát tán hình ảnh nhạy cảm.` }
+    ];
+
+    const PEER_DOSSIERS = {
+      group_a: `<strong>Hồ sơ Nhóm THCS Cụm 1:</strong> Đã lập Bảng Kanban HKII và Bảng tính Đề án 06. Tuy nhiên, trong phần KPIs vẫn yêu cầu <em>"GVCN chụp ảnh màn hình nhóm Zalo gửi nộp cuối tháng"</em> và tệp danh sách HS gửi qua link Google Drive mở quyền <em>"Bất kỳ ai có liên kết"</em>.`,
+      group_b: `<strong>Hồ sơ Nhóm THCS Cụm 2:</strong> Quy trình eOffice 4 khâu chuẩn NĐ 30/2020, dữ liệu làm sạch 100% Đề án 06, Ma trận phân quyền rõ ràng theo NĐ 13/2023 và có kịch bản phối hợp Tổng đài 111 rất sát thực tế ôn thi lớp 10.` ,
+      self: `<strong>Hồ sơ Nhóm trường mình:</strong> Tự soi chiếu toàn bộ kết quả thực hành 3 trạm của bản thân ngay trong phiên làm việc này trước khi đóng gói nộp LMS.`
+    };
+
+    /* ========= APPLICATION STATE ========= */
+    function createDefaultState() {
+      return {
+        currentRole: `hieu_truong`,
+        leanWastes: [],
+        leanSops: [],
+        leanDigitized: false,
+        eofficeCompletedSteps: [],
+        signingMode: `remote`,
+        kpiPairs: { kpi1: ``, kpi2: ``, kpi3: ``, kpi4: `` },
+        kanbanCards: INITIAL_KANBAN.map(c => ({ ...c })),
+        activeLayerId: `l1`,
+        activeDe06Step: 1,
+        sheetMode: `tap`,
+        fixedRowIds: [],
+        solvedDiagIds: [],
+        checkedErecIds: [],
+        activeIncidentId: `inc1`,
+        incidentStepsDone: { inc1: [], inc2: [], inc3: [], inc4: [] },
+        countdownActive: false,
+        countdownSeconds: 72 * 3600,
+        securityEnabledIds: [],
+        departingRevoked: false,
+        cyberOrder: [`c3`, `c1`, `c4`, `c2`],
+        cyberVerified: false,
+        peerTarget: `group_a`,
+        rubricScores: [8, 8, 8.5],
+        peerStrengths: ``,
+        peerImprovements: ``,
+        exportSchool: `Trường THCS Thực hành Sư phạm`,
+        exportAuthor: `Hiệu trưởng / Phó Hiệu trưởng THCS`
+      };
+    }
+
+    let appState = createDefaultState();
+    let countdownTimerId = null;
+
+    /* ========= STATE PERSISTENCE (SHIM API) ========= */
+    async function loadPersistedState() {
+      if (!window.notebookAppApi) return null;
+      try {
+        const saved = await window.notebookAppApi.getAppState();
+        return saved;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function persistState() {
+      if (!window.notebookAppApi) return;
+      try {
+        await window.notebookAppApi.setAppState(appState);
+      } catch (e) {
+        // Ignore transient errors
+      }
+    }
+
+    /* ========= ROLE & PROGRESS LOGIC ========= */
+    function switchRole(roleKey) {
+      if (!ROLES[roleKey]) return;
+      appState.currentRole = roleKey;
+      renderAll();
+      persistState();
+    }
+
+    function computeProgress() {
+      const m1a = appState.leanDigitized ? 1 : 0;
+      const m1b = appState.eofficeCompletedSteps.length === 4 ? 1 : 0;
+      const m1c = KPI_ITEMS.every(k => appState.kpiPairs[k.id] === k.correct) ? 1 : 0;
+      const m1d = appState.kanbanCards.filter(c => c.col === `done`).length >= 2 ? 1 : 0;
+      const st1Count = m1a + m1b + m1c + m1d;
+
+      const m2a = 1; // Interactive explorer available
+      const m2b = appState.fixedRowIds.length === INITIAL_SHEET_ROWS.length ? 1 : 0;
+      const m2c = appState.solvedDiagIds.length === DIAG_CASES.length ? 1 : 0;
+      const m2d = appState.checkedErecIds.length >= 3 ? 1 : 0;
+      const st2Count = (appState.fixedRowIds.length > 0 || appState.solvedDiagIds.length > 0 ? m2a : 0) + m2b + m2c + m2d;
+
+      const resolvedIncidents = INCIDENTS.filter(inc => (appState.incidentStepsDone[inc.id] || []).length === 3).length;
+      const m3a = resolvedIncidents >= 2 ? 1 : 0;
+      const m3b = appState.securityEnabledIds.length === 4 ? 1 : 0;
+      const m3c = appState.departingRevoked ? 1 : 0;
+      const m3d = appState.cyberVerified ? 1 : 0;
+      const st3Count = m3a + m3b + m3c + m3d;
+
+      const totalDone = st1Count + st2Count + st3Count;
+      const pct = Math.round((totalDone / 12) * 100);
+
+      return {
+        st1Count,
+        st2Count,
+        st3Count,
+        totalDone,
+        pct,
+        badge1: st1Count === 4,
+        badge2: m2b === 1 && m2c === 1 && m2d === 1,
+        badge3: st3Count === 4,
+        resolvedIncidents
+      };
+    }
+
+    function renderCommandCenter() {
+      const buttons = document.querySelectorAll('#role-switcher .role-btn');
+      buttons.forEach(btn => {
+        if (btn.dataset.role === appState.currentRole) {
+          btn.classList.add('is-active');
+        } else {
+          btn.classList.remove('is-active');
+        }
+      });
+
+      const roleInfo = ROLES[appState.currentRole];
+      const briefBox = document.getElementById('role-brief-box');
+      if (briefBox && roleInfo) {
+        briefBox.innerHTML = `<strong>Vai trò đang nhập: ${roleInfo.label}</strong> — ${roleInfo.summary}`;
+      }
+
+      const prog = computeProgress();
+      const pctEl = document.getElementById('overall-pct');
+      const fillEl = document.getElementById('overall-fill');
+      const barEl = document.getElementById('overall-progressbar');
+      const cntEl = document.getElementById('overall-count-text');
+      if (pctEl) pctEl.textContent = `${prog.pct}%`;
+      if (fillEl) fillEl.style.width = `${prog.pct}%`;
+      if (barEl) barEl.setAttribute('aria-valuenow', String(prog.pct));
+      if (cntEl) cntEl.textContent = `${prog.totalDone} / 12 nhiệm vụ thực hành hoàn tất`;
+
+      updateBadgeCard('badge-1', prog.badge1, `CHẶNG 1 • ${prog.st1Count}/4`);
+      updateBadgeCard('badge-2', prog.badge2, `CHẶNG 2 • ${prog.st2Count}/4`);
+      updateBadgeCard('badge-3', prog.badge3, `CHẶNG 3 • ${prog.st3Count}/4`);
+
+      const st1Chip = document.getElementById('st1-summary-chip');
+      if (st1Chip) {
+        st1Chip.textContent = `${prog.st1Count} / 4 mô-đun hoàn thành`;
+        st1Chip.className = `status-chip ${prog.st1Count === 4 ? 'is-ok' : ''}`;
+      }
+      const st2Chip = document.getElementById('st2-summary-chip');
+      if (st2Chip) {
+        st2Chip.textContent = `${prog.st2Count} / 4 mô-đun hoàn thành`;
+        st2Chip.className = `status-chip ${prog.badge2 ? 'is-ok' : ''}`;
+      }
+      const st3Chip = document.getElementById('st3-summary-chip');
+      if (st3Chip) {
+        st3Chip.textContent = `${prog.st3Count} / 4 mô-đun hoàn thành`;
+        st3Chip.className = `status-chip ${prog.st3Count === 4 ? 'is-ok' : ''}`;
+      }
+    }
+
+    function updateBadgeCard(id, earned, statusText) {
+      const card = document.getElementById(id);
+      if (!card) return;
+      const statusEl = card.querySelector('.badge-status');
+      if (earned) {
+        card.classList.add('is-earned');
+        if (statusEl) statusEl.textContent = `ĐÃ MỞ KHÓA ✓`;
+      } else {
+        card.classList.remove('is-earned');
+        if (statusEl) statusEl.textContent = statusText;
+      }
+    }
+
+    function handleResetAll(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Bấm lần nữa để xác nhận đặt lại`;
+        btn.classList.remove('btn-secondary');
+        btn.classList.add('btn-danger');
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = `Đặt lại toàn bộ mô phỏng`;
+      btn.classList.remove('btn-danger');
+      btn.classList.add('btn-secondary');
+      appState = createDefaultState();
+      stopCountdownTimer();
+      renderAll();
+      persistState();
+    }
+
+    /* ========= STATION 1A: LEAN 3-STEP INTERLOCK ========= */
+    function renderLeanModule() {
+      const step1Done = appState.leanWastes.length >= 3;
+      const step2Done = step1Done && appState.leanSops.length === 3;
+      const step3Done = step2Done && appState.leanDigitized;
+
+      const box1 = document.getElementById('lean-box-1');
+      const box2 = document.getElementById('lean-box-2');
+      const box3 = document.getElementById('lean-box-3');
+      if (box1) box1.className = `lean-step-box ${step1Done ? 'is-done' : ''}`;
+      if (box2) box2.className = `lean-step-box ${step2Done ? 'is-done' : (step1Done ? '' : 'is-locked')}`;
+      if (box3) box3.className = `lean-step-box ${step3Done ? 'is-done' : (step2Done ? '' : 'is-locked')}`;
+
+      const wasteWrap = document.getElementById('waste-checklist');
+      if (wasteWrap) {
+        wasteWrap.innerHTML = WASTES.map(w => {
+          const checked = appState.leanWastes.includes(w.id) ? 'checked' : '';
+          return `<label class="check-item"><input type="checkbox" ${checked} onchange="toggleWaste('${w.id}')"><span>${w.text}</span></label>`;
+        }).join('');
+      }
+
+      const sopWrap = document.getElementById('sop-checklist');
+      if (sopWrap) {
+        sopWrap.innerHTML = SOPS.map(s => {
+          const checked = appState.leanSops.includes(s.id) ? 'checked' : '';
+          return `<label class="check-item"><input type="checkbox" ${checked} onchange="toggleSop('${s.id}')"><span>${s.text}</span></label>`;
+        }).join('');
+      }
+
+      const chip = document.getElementById('lean-status-chip');
+      if (chip) {
+        if (step3Done) {
+          chip.textContent = `Đã hoàn thành Tinh giản → Chuẩn hóa → Số hóa`;
+          chip.className = `status-chip is-ok`;
+        } else if (step2Done) {
+          chip.textContent = `Sẵn sàng Bước 3: Số hóa`;
+          chip.className = `status-chip is-warn`;
+        } else if (step1Done) {
+          chip.textContent = `Đã mở khóa Bước 2: Chuẩn hóa`;
+          chip.className = `status-chip is-warn`;
+        } else {
+          chip.textContent = `Đang ở Bước 1 (${appState.leanWastes.length}/3 lãng phí)`;
+          chip.className = `status-chip`;
+        }
+      }
+
+      const resEl = document.getElementById('digitize-result');
+      if (resEl) {
+        resEl.textContent = step3Done
+          ? `✓ Quy trình đã số hóa: rút ngắn luân chuyển từ 3–5 ngày giấy xuống còn vài giờ trên eOffice.`
+          : `Mở khóa sau khi chọn đủ 3 SOP ở Bước 2.`;
+      }
+    }
+
+    function toggleWaste(id) {
+      const idx = appState.leanWastes.indexOf(id);
+      if (idx >= 0) {
+        appState.leanWastes.splice(idx, 1);
+        if (appState.leanWastes.length < 3) {
+          appState.leanDigitized = false;
+        }
+      } else {
+        appState.leanWastes.push(id);
+      }
+      const fb = document.getElementById('lean-feedback');
+      if (fb) {
+        if (appState.leanWastes.length >= 3) {
+          fb.className = `inline-alert is-ok`;
+          fb.innerHTML = `<span><strong>Bước 1 đạt chuẩn!</strong> Bạn đã cắt ${appState.leanWastes.length} loại lãng phí. Hãy sang Bước 2 để chuẩn hóa 3 SOP.</span>`;
+        } else {
+          fb.className = `inline-alert is-info`;
+          fb.innerHTML = `<span><strong>Quy tắc khóa liên hoàn:</strong> Hãy chọn cắt bỏ ít nhất 3 loại lãng phí (${appState.leanWastes.length}/3).</span><button type="button" class="btn btn-secondary btn-sm" onclick="attemptJumpToDigitize()">Thử bấm thẳng sang Số hóa</button>`;
+        }
+      }
+      renderAll();
+      persistState();
+    }
+
+    function toggleSop(id) {
+      if (appState.leanWastes.length < 3) {
+        const fb = document.getElementById('lean-feedback');
+        if (fb) {
+          fb.className = `inline-alert is-err`;
+          fb.innerHTML = `<span><strong>⚠ Chưa mở khóa Bước 2!</strong> Bạn phải cắt bỏ ít nhất 03 lãng phí hành chính ở Bước 1 trước khi chuẩn hóa SOP.</span>`;
+        }
+        renderLeanModule();
+        return;
+      }
+      const idx = appState.leanSops.indexOf(id);
+      if (idx >= 0) {
+        appState.leanSops.splice(idx, 1);
+        appState.leanDigitized = false;
+      } else {
+        appState.leanSops.push(id);
+      }
+      renderAll();
+      persistState();
+    }
+
+    function attemptJumpToDigitize() {
+      const fb = document.getElementById('lean-feedback');
+      if (!fb) return;
+      fb.className = `inline-alert is-err`;
+      fb.innerHTML = `<span><strong>⚠ Cảnh báo "Số hóa sự hỗn loạn"!</strong> Không thể bấm thẳng sang Số hóa khi chưa cắt bỏ 07 lãng phí ở Bước 1 và chuẩn hóa SOP ở Bước 2. Đưa quy trình rườm rà lên máy tính chỉ tạo ra "lãng phí điện tử".</span>`;
+    }
+
+    function activateDigitizeStep() {
+      const fb = document.getElementById('lean-feedback');
+      if (appState.leanWastes.length < 3 || appState.leanSops.length < 3) {
+        if (fb) {
+          fb.className = `inline-alert is-err`;
+          fb.innerHTML = `<span><strong>⚠ Khóa liên hoàn chặn thao tác!</strong> Vui lòng hoàn thành Bước 1 (chọn ≥3 lãng phí) và Bước 2 (đủ 3 SOP chuẩn hóa) trước khi Số hóa.</span>`;
+        }
+        return;
+      }
+      appState.leanDigitized = true;
+      if (fb) {
+        fb.className = `inline-alert is-ok`;
+        fb.innerHTML = `<span><strong>✓ Hoàn tất Chuẩn hóa trước khi Số hóa!</strong> Quy trình nhà trường đã tinh giản gọn nhẹ trên eOffice &amp; Google Workspace.</span>`;
+      }
+      renderAll();
+      persistState();
+    }
+
+    /* ========= STATION 1B: eOFFICE 4 STEPS ========= */
+    function renderEofficeModule() {
+      const grid = document.getElementById('eoffice-steps-grid');
+      if (!grid) return;
+
+      const nextStep = appState.eofficeCompletedSteps.length + 1;
+      const chip = document.getElementById('eoffice-status-chip');
+      if (chip) {
+        chip.textContent = appState.eofficeCompletedSteps.length === 4 ? `Đã phát hành & lưu trữ điện tử ✓` : `Khâu ${Math.min(nextStep, 4)} / 4`;
+        chip.className = `status-chip ${appState.eofficeCompletedSteps.length === 4 ? 'is-ok' : ''}`;
+      }
+
+      grid.innerHTML = EOFFICE_STEPS.map(s => {
+        const done = appState.eofficeCompletedSteps.includes(s.step);
+        const isCurrent = !done && s.step === nextStep;
+        const roleAllowed = s.roles.includes(appState.currentRole);
+        const suggestedRole = s.roles[0];
+
+        let btnHtml = ``;
+        if (done) {
+          btnHtml = `<span class="status-chip is-ok">Đã xử lý xong ✓</span>`;
+        } else if (!isCurrent) {
+          btnHtml = `<button type="button" class="btn btn-secondary btn-sm" disabled>Chờ Khâu ${nextStep} xong</button>`;
+        } else if (roleAllowed) {
+          btnHtml = `<button type="button" class="btn btn-primary btn-sm" onclick="executeEofficeStep(${s.step})">${s.actionText}</button>`;
+        } else {
+          btnHtml = `
+            <div style="display:grid;gap:var(--space-xs);">
+              <span class="status-chip is-err">🔒 Khóa quyền (${ROLES[appState.currentRole].label})</span>
+              <button type="button" class="btn btn-accent btn-sm" onclick="switchRole('${suggestedRole}')">Đổi sang ${ROLES[suggestedRole].label}</button>
+            </div>`;
+        }
+
+        return `
+          <div class="eoffice-card ${done ? 'is-completed' : (isCurrent ? 'is-current' : '')}">
+            <div>
+              <div class="panel-kicker" style="margin:0 0 var(--space-xs) 0;">CHỦ THỂ: ${s.roleText}</div>
+              <strong>${s.title}</strong>
+              <p style="margin:var(--space-xs) 0 0 0;font-size:0.84rem;color:var(--on-surface-variant);">${s.desc}</p>
+            </div>
+            <div>${btnHtml}</div>
+          </div>`;
+      }).join('');
+
+      const usbBtn = document.getElementById('sign-usb');
+      const remoteBtn = document.getElementById('sign-remote');
+      if (usbBtn) usbBtn.classList.toggle('is-selected', appState.signingMode === 'usb');
+      if (remoteBtn) remoteBtn.classList.toggle('is-selected', appState.signingMode === 'remote');
+    }
+
+    function executeEofficeStep(stepNum) {
+      const def = EOFFICE_STEPS.find(x => x.step === stepNum);
+      if (!def || !def.roles.includes(appState.currentRole)) return;
+      if (!appState.eofficeCompletedSteps.includes(stepNum)) {
+        appState.eofficeCompletedSteps.push(stepNum);
+      }
+      const alertEl = document.getElementById('eoffice-role-alert');
+      if (alertEl) {
+        alertEl.className = `inline-alert is-ok`;
+        alertEl.innerHTML = `<span><strong>✓ ${ROLES[appState.currentRole].label}</strong> đã hoàn thành <strong>${def.title}</strong> (${appState.signingMode === 'remote' ? 'Chữ ký số từ xa SmartCA' : 'USB Token'}).</span>`;
+      }
+      renderAll();
+      persistState();
+    }
+
+    function selectSigningMode(mode) {
+      appState.signingMode = mode;
+      renderEofficeModule();
+      persistState();
+    }
+
+    /* ========= STATION 1C: KPI PAIRING ========= */
+    function renderKpiModule() {
+      const listEl = document.getElementById('kpi-pairing-list');
+      if (!listEl) return;
+
+      let correctCount = 0;
+      listEl.innerHTML = KPI_ITEMS.map(item => {
+        const chosen = appState.kpiPairs[item.id] || ``;
+        if (chosen === item.correct) correctCount++;
+
+        const optsHtml = KPI_EVIDENCE_OPTIONS.map(o =>
+          `<option value="${o.value}" ${chosen === o.value ? 'selected' : ''}>${o.label}</option>`
+        ).join('');
+
+        let badgeHtml = ``;
+        if (chosen === item.correct) {
+          badgeHtml = `<span class="status-chip is-ok" style="margin-top:var(--space-xs);">✓ Minh chứng số tự nhiên chuẩn</span>`;
+        } else if (chosen.startsWith('trap_')) {
+          badgeHtml = `<span class="status-chip is-err" style="margin-top:var(--space-xs);">⚠ Bẫy hình thức — Cần sửa lại!</span>`;
+        } else if (chosen) {
+          badgeHtml = `<span class="status-chip is-warn" style="margin-top:var(--space-xs);">Chưa khớp đúng hệ thống của KPI này</span>`;
+        }
+
+        return `
+          <div class="kpi-row">
+            <div>
+              <strong>${item.name}</strong>
+              ${badgeHtml}
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="kpi-sel-${item.id}">CHỌN NGUỒN TRÍCH XUẤT MINH CHỨNG</label>
+              <select id="kpi-sel-${item.id}" class="form-select" onchange="updateKpiPair('${item.id}', this.value)">${optsHtml}</select>
+            </div>
+          </div>`;
+      }).join('');
+
+      const chip = document.getElementById('kpi-status-chip');
+      if (chip) {
+        chip.textContent = `${correctCount} / 4 cặp đúng`;
+        chip.className = `status-chip ${correctCount === 4 ? 'is-ok' : ''}`;
+      }
+    }
+
+    function updateKpiPair(kpiId, val) {
+      appState.kpiPairs[kpiId] = val;
+      const fb = document.getElementById('kpi-feedback');
+      if (fb) {
+        if (val.startsWith('trap_')) {
+          fb.className = `inline-alert is-err`;
+          fb.innerHTML = `<span><strong>⚠ Sai nguyên tắc cốt lõi!</strong> Minh chứng số phải trích xuất tự nhiên từ nhật ký phần mềm — KHÔNG bắt giáo viên chụp ảnh màn hình hay in giấy hình thức.</span>`;
+        } else {
+          const item = KPI_ITEMS.find(k => k.id === kpiId);
+          if (item && val === item.correct) {
+            fb.className = `inline-alert is-ok`;
+            fb.innerHTML = `<span><strong>✓ Chính xác!</strong> Hệ thống trích xuất tự nhiên không tạo thêm gánh nặng hành chính cho giáo viên.</span>`;
+          } else {
+            fb.className = `inline-alert is-warn`;
+            fb.innerHTML = `<span>Nguồn minh chứng này thuộc lĩnh vực khác — hãy chọn lại hệ thống tương ứng.</span>`;
+          }
+        }
+      }
+      renderAll();
+      persistState();
+    }
+
+    /* ========= STATION 1D: KANBAN THCS ========= */
+    function canEditKanbanCard(card) {
+      if (appState.currentRole === 'hieu_truong' || appState.currentRole === 'pho_ht') return true;
+      return card.owner === appState.currentRole;
+    }
+
+    function renderKanbanModule() {
+      const board = document.getElementById('kanban-board');
+      const notice = document.getElementById('kanban-role-notice');
+      const addBox = document.getElementById('kanban-add-box');
+      if (!board) return;
+
+      const isManager = appState.currentRole === 'hieu_truong' || appState.currentRole === 'pho_ht';
+      if (notice) {
+        if (isManager) {
+          notice.className = `inline-alert is-ok`;
+          notice.innerHTML = `<span><strong>${ROLES[appState.currentRole].label}:</strong> Bạn có toàn quyền thêm đầu việc và kéo-thả/chuyển cột mọi thẻ Kanban Học kỳ II.</span>`;
+        } else if (appState.currentRole === 'ke_toan') {
+          notice.className = `inline-alert is-warn`;
+          notice.innerHTML = `<span><strong>🔒 Đặc quyền tối thiểu (Kế toán):</strong> Chỉ xem tiến độ chuyên môn, không được chỉnh sửa thẻ Kanban Học kỳ II của tổ chuyên môn.</span>`;
+        } else {
+          notice.className = `inline-alert is-info`;
+          notice.innerHTML = `<span><strong>${ROLES[appState.currentRole].label}:</strong> Bạn chỉ được chuyển cột các thẻ giao cho <strong>${ROLES[appState.currentRole].label}</strong>; các thẻ khác bị khóa.</span>`;
+        }
+      }
+
+      if (addBox) {
+        const addBtn = document.getElementById('kanban-add-btn');
+        if (addBtn) addBtn.disabled = !isManager;
+      }
+
+      const cols = [
+        { key: `todo`, title: `Cần làm (To-do)` },
+        { key: `doing`, title: `Đang làm (Doing)` },
+        { key: `done`, title: `Hoàn thành (Done)` }
+      ];
+
+      board.innerHTML = cols.map(col => {
+        const cards = appState.kanbanCards.filter(c => c.col === col.key);
+        const cardsHtml = cards.map(card => {
+          const allowed = canEditKanbanCard(card);
+          const ownerLabel = ROLES[card.owner] ? ROLES[card.owner].label : card.owner;
+          const prevCol = col.key === 'done' ? 'doing' : (col.key === 'doing' ? 'todo' : null);
+          const nextCol = col.key === 'todo' ? 'doing' : (col.key === 'doing' ? 'done' : null);
+
+          return `
+            <div class="kanban-card ${allowed ? '' : 'is-locked-card'}" draggable="${allowed ? 'true' : 'false'}" ondragstart="onKanbanDragStart(event, '${card.id}')">
+              <div style="display:flex;justify-content:space-between;gap:var(--space-xs);align-items:center;">
+                <span class="dossier-meta">Đầu mối: ${ownerLabel}</span>
+                ${allowed ? '' : '<span class="dossier-meta">🔒 Khóa</span>'}
+              </div>
+              <div style="font-weight:600;font-size:0.9rem;">${card.title}</div>
+              <div class="kanban-card-actions">
+                <button type="button" class="btn btn-secondary btn-sm" ${(!allowed || !prevCol) ? 'disabled' : ''} onclick="moveKanbanCard('${card.id}', '${prevCol || ''}')">◀ Lùi</button>
+                <button type="button" class="btn btn-primary btn-sm" ${(!allowed || !nextCol) ? 'disabled' : ''} onclick="moveKanbanCard('${card.id}', '${nextCol || ''}')">Tới ▶</button>
+              </div>
+            </div>`;
+        }).join('');
+
+        return `
+          <div class="kanban-col" ondragover="onKanbanDragOver(event)" ondrop="onKanbanDrop(event, '${col.key}')">
+            <div class="kanban-col-head">
+              <span>${col.title}</span>
+              <span class="dossier-meta">${cards.length}</span>
+            </div>
+            ${cardsHtml || '<div class="dossier-meta">Chưa có thẻ việc</div>'}
+          </div>`;
+      }).join('');
+
+      const doneCount = appState.kanbanCards.filter(c => c.col === 'done').length;
+      const chip = document.getElementById('kanban-status-chip');
+      if (chip) {
+        chip.textContent = `${doneCount} thẻ hoàn thành`;
+        chip.className = `status-chip ${doneCount >= 2 ? 'is-ok' : ''}`;
+      }
+    }
+
+    let draggedCardId = null;
+    function onKanbanDragStart(ev, cardId) {
+      draggedCardId = cardId;
+      if (ev.dataTransfer) ev.dataTransfer.setData('text/plain', cardId);
+    }
+    function onKanbanDragOver(ev) {
+      ev.preventDefault();
+    }
+    function onKanbanDrop(ev, targetCol) {
+      ev.preventDefault();
+      const id = draggedCardId || (ev.dataTransfer ? ev.dataTransfer.getData('text/plain') : '');
+      if (id) moveKanbanCard(id, targetCol);
+      draggedCardId = null;
+    }
+
+    function moveKanbanCard(cardId, targetCol) {
+      if (!targetCol) return;
+      const card = appState.kanbanCards.find(c => c.id === cardId);
+      if (!card || !canEditKanbanCard(card)) return;
+      card.col = targetCol;
+      renderAll();
+      persistState();
+    }
+
+    function addKanbanCard() {
+      if (appState.currentRole !== 'hieu_truong' && appState.currentRole !== 'pho_ht') return;
+      const input = document.getElementById('kanban-new-title');
+      const ownerSel = document.getElementById('kanban-new-owner');
+      if (!input || !ownerSel) return;
+      const title = input.value.trim();
+      if (!title) return;
+      appState.kanbanCards.push({
+        id: `k_${Date.now()}`,
+        title,
+        col: `todo`,
+        owner: ownerSel.value
+      });
+      input.value = ``;
+      renderAll();
+      persistState();
+    }
+
+    /* ========= STATION 2A: 4-LAYER ARCH & DE AN 06 ========= */
+    function renderArchAndDe06() {
+      const stack = document.getElementById('layer-stack');
+      const detail = document.getElementById('layer-detail-box');
+      if (stack && detail) {
+        stack.innerHTML = ARCH_LAYERS.map(l => `
+          <button type="button" class="layer-btn ${appState.activeLayerId === l.id ? 'is-active' : ''}" onclick="selectArchLayer('${l.id}')">
+            <div>
+              <strong>${l.title}</strong>
+              <div class="dossier-meta">${l.tools}</div>
+            </div>
+            <span class="dossier-meta">Xem luồng →</span>
+          </button>`).join('');
+        const active = ARCH_LAYERS.find(l => l.id === appState.activeLayerId) || ARCH_LAYERS[0];
+        detail.innerHTML = `<strong>${active.title}:</strong> ${active.detail}`;
+      }
+
+      const stepsWrap = document.getElementById('de06-steps');
+      const stepDetail = document.getElementById('de06-detail-box');
+      if (stepsWrap && stepDetail) {
+        stepsWrap.innerHTML = DE06_STEPS.map(s => `
+          <button type="button" class="de06-btn ${appState.activeDe06Step === s.step ? 'is-active' : ''}" onclick="selectDe06Step(${s.step})">
+            <span class="dossier-meta">ĐỀ ÁN 06</span>
+            <strong>${s.title}</strong>
+          </button>`).join('');
+        const activeStep = DE06_STEPS.find(s => s.step === appState.activeDe06Step) || DE06_STEPS[0];
+        stepDetail.innerHTML = `<strong>${activeStep.title}:</strong> ${activeStep.detail}`;
+      }
+    }
+
+    function selectArchLayer(layerId) {
+      appState.activeLayerId = layerId;
+      renderArchAndDe06();
+      persistState();
+    }
+
+    function selectDe06Step(stepNum) {
+      appState.activeDe06Step = stepNum;
+      renderArchAndDe06();
+      persistState();
+    }
+
+    /* ========= STATION 2B: SPREADSHEET LAB ========= */
+    function canEditStudentData() {
+      return [`hieu_truong`, `pho_ht`, `van_thu`, `gvcn`].includes(appState.currentRole);
+    }
+
+    function setSheetMode(mode) {
+      appState.sheetMode = mode;
+      renderSheetLab();
+      persistState();
+    }
+
+    function renderSheetLab() {
+      const btnTap = document.getElementById('mode-btn-tap');
+      const btnCmd = document.getElementById('mode-btn-cmd');
+      const cmdPanel = document.getElementById('cmd-mode-panel');
+      if (btnTap) btnTap.classList.toggle('is-active', appState.sheetMode === 'tap');
+      if (btnCmd) btnCmd.classList.toggle('is-active', appState.sheetMode === 'cmd');
+      if (cmdPanel) cmdPanel.classList.toggle('hidden', appState.sheetMode !== 'cmd');
+
+      const editable = canEditStudentData();
+      const lockBox = document.getElementById('sheet-role-lock');
+      if (lockBox) {
+        if (!editable) {
+          lockBox.innerHTML = `
+            <div class="lock-banner">
+              <span><strong>🔒 Khóa chỉnh sửa dữ liệu gốc học sinh:</strong> Vai trò <strong>${ROLES[appState.currentRole].label}</strong> không được phép sửa hồ sơ định danh Đề án 06 (Nghị định 13/2023).</span>
+              <button type="button" class="btn btn-accent btn-sm" onclick="switchRole('van_thu')">Đổi sang Văn thư / Hiệu trưởng</button>
+            </div>`;
+        } else {
+          lockBox.innerHTML = ``;
+        }
+      }
+
+      const cmdRunBtn = document.getElementById('cmd-run-btn');
+      if (cmdRunBtn) cmdRunBtn.disabled = !editable;
+
+      // Render 4-standard meter
+      const fixedSet = new Set(appState.fixedRowIds);
+      const dungOk = fixedSet.has(`HS-9A-02`);
+      const duOk = fixedSet.has(`HS-9A-04`);
+      const sachOk = fixedSet.has(`HS-9A-01`) && fixedSet.has(`HS-9A-03`);
+      const songOk = fixedSet.has(`HS-9A-05`);
+
+      const meter = document.getElementById('four-standards-meter');
+      if (meter) {
+        const pillars = [
+          { name: `1. ĐÚNG`, ok: dungOk, sub: `Định dạng ngày` },
+          { name: `2. ĐỦ`, ok: duOk, sub: `Không ô trống` },
+          { name: `3. SẠCH`, ok: sachOk, sub: `TRIM & Lọc trùng` },
+          { name: `4. SỐNG`, ok: songOk, sub: `Biến động 24-48h` }
+        ];
+        meter.innerHTML = pillars.map(p => `
+          <div class="meter-tile ${p.ok ? 'is-clean' : ''}">
+            <div>
+              <strong>${p.name}</strong>
+              <div class="dossier-meta">${p.sub}</div>
+            </div>
+            <span class="status-chip ${p.ok ? 'is-ok' : 'is-err'}">${p.ok ? 'ĐẠT ✓' : 'LỖI'}</span>
+          </div>`).join('');
+      }
+
+      // Row selector in Cmd mode
+      const rowSel = document.getElementById('cmd-row-select');
+      if (rowSel) {
+        const prev = rowSel.value;
+        rowSel.innerHTML = INITIAL_SHEET_ROWS.map(r => {
+          const isFixed = fixedSet.has(r.id);
+          return `<option value="${r.id}">${r.id} — ${r.hint} ${isFixed ? '(Đã sạch)' : ''}</option>`;
+        }).join('');
+        if (prev && INITIAL_SHEET_ROWS.some(r => r.id === prev)) rowSel.value = prev;
+      }
+
+      // Render table
+      const tbody = document.getElementById('sheet-tbody');
+      if (tbody) {
+        tbody.innerHTML = INITIAL_SHEET_ROWS.map(r => {
+          const isFixed = fixedSet.has(r.id);
+          const nameHtml = r.issueType === 'casing'
+            ? `<span class="${isFixed ? 'cell-clean' : 'cell-dirty'}">${isFixed ? r.cleanName : r.name}</span>`
+            : r.cleanName;
+          const dobHtml = r.issueType === 'date'
+            ? `<span class="${isFixed ? 'cell-clean' : 'cell-dirty'}">${isFixed ? r.cleanDob : r.dob}</span>`
+            : r.cleanDob;
+          const pidHtml = r.issueType === 'duplicate'
+            ? `<span class="${isFixed ? 'cell-clean' : 'cell-dirty'}">${isFixed ? r.cleanPid : r.pid}</span>`
+            : r.cleanPid;
+          const phoneHtml = r.issueType === 'blank'
+            ? `<span class="${isFixed ? 'cell-clean' : 'cell-dirty'}">${isFixed ? r.cleanPhone : r.phone}</span>`
+            : r.cleanPhone;
+          const statusHtml = r.issueType === 'stale'
+            ? `<span class="${isFixed ? 'cell-clean' : 'cell-dirty'}">${isFixed ? r.cleanStatus : r.status}</span>`
+            : r.cleanStatus;
+
+          let actionHtml = ``;
+          if (isFixed) {
+            actionHtml = `<span class="status-chip is-ok">Đạt chuẩn ${r.pillar} ✓</span>`;
+          } else if (appState.sheetMode === 'tap') {
+            actionHtml = `<button type="button" class="btn btn-primary btn-sm" ${editable ? '' : 'disabled'} onclick="fixSheetRowOneTap('${r.id}')">Làm sạch: ${r.tapLabel}</button>`;
+          } else {
+            actionHtml = `<button type="button" class="btn btn-secondary btn-sm" ${editable ? '' : 'disabled'} onclick="selectCmdRow('${r.id}')">Chọn dòng để gõ lệnh</button>`;
+          }
+
+          return `
+            <tr>
+              <td><strong>${r.id}</strong></td>
+              <td>${nameHtml}</td>
+              <td>${dobHtml}</td>
+              <td>${pidHtml}</td>
+              <td>${phoneHtml}</td>
+              <td>${statusHtml}</td>
+              <td>${actionHtml}</td>
+            </tr>`;
+        }).join('');
+      }
+    }
+
+    function fixSheetRowOneTap(rowId) {
+      if (!canEditStudentData()) return;
+      if (!appState.fixedRowIds.includes(rowId)) {
+        appState.fixedRowIds.push(rowId);
+      }
+      const row = INITIAL_SHEET_ROWS.find(r => r.id === rowId);
+      const fb = document.getElementById('sheet-feedback');
+      if (fb && row) {
+        fb.className = `inline-alert is-ok`;
+        fb.innerHTML = `<span><strong>✓ Đã làm sạch ${row.id} (${row.pillar}):</strong> Áp dụng <strong>${row.tapLabel}</strong> thành công.</span>`;
+      }
+      renderAll();
+      persistState();
+    }
+
+    function selectCmdRow(rowId) {
+      const sel = document.getElementById('cmd-row-select');
+      const inp = document.getElementById('cmd-formula-input');
+      if (sel) sel.value = rowId;
+      if (inp) inp.focus();
+    }
+
+    const SHEET_CMD_PRESETS = [
+      `=TRIM(PROPER(B2))`,
+      `Data Validation (DD/MM/YYYY)`,
+      `Remove Duplicates`,
+      `=COUNTBLANK(E2:E6)`,
+      `Cập nhật biến động 24-48h`
+    ];
+
+    function fillSheetPreset(idx) {
+      const inp = document.getElementById('cmd-formula-input');
+      const val = SHEET_CMD_PRESETS[idx];
+      if (inp && val) {
+        inp.value = val;
+        inp.focus();
+      }
+    }
+
+    function runSheetCommand() {
+      if (!canEditStudentData()) return;
+      const sel = document.getElementById('cmd-row-select');
+      const inp = document.getElementById('cmd-formula-input');
+      const fb = document.getElementById('sheet-feedback');
+      if (!sel || !inp || !fb) return;
+
+      const rowId = sel.value;
+      const rawCmd = inp.value.trim().toLowerCase();
+      const row = INITIAL_SHEET_ROWS.find(r => r.id === rowId);
+      if (!row) return;
+
+      if (!rawCmd) {
+        fb.className = `inline-alert is-warn`;
+        fb.innerHTML = `<span>Vui lòng nhập hàm/công cụ hoặc bấm vào một chip gợi ý bên dưới.</span>`;
+        return;
+      }
+
+      const matched = row.acceptedCmds.some(kw => rawCmd.includes(kw));
+      if (matched) {
+        if (!appState.fixedRowIds.includes(rowId)) appState.fixedRowIds.push(rowId);
+        fb.className = `inline-alert is-ok`;
+        fb.innerHTML = `<span><strong>✓ Lệnh hợp lệ cho ${row.id}!</strong> Dữ liệu đã chuyển sang trạng thái chuẩn <strong>${row.pillar}</strong>.</span>`;
+        inp.value = ``;
+        renderAll();
+        persistState();
+      } else {
+        fb.className = `inline-alert is-err`;
+        fb.innerHTML = `<span><strong>⚠ Lệnh chưa đúng bệnh của dòng ${row.id}!</strong> Dòng này đang gặp: <em>${row.hint}</em>. Gợi ý chuẩn: <strong>${row.tapLabel}</strong>.</span>`;
+      }
+    }
+
+    /* ========= STATION 2C & 2D: DIAGNOSTIC & E-RECORDS ========= */
+    function renderDiagCards() {
+      const grid = document.getElementById('diag-cards-grid');
+      if (!grid) return;
+
+      grid.innerHTML = DIAG_CASES.map(c => {
+        const solved = appState.solvedDiagIds.includes(c.id);
+        const btns = c.options.map((opt, idx) => {
+          const isCorr = solved && idx === c.correctIdx;
+          return `<button type="button" class="choice-btn ${isCorr ? 'is-correct' : ''}" onclick="answerDiagCase('${c.id}', ${idx}, this)">${opt}</button>`;
+        }).join('');
+
+        return `
+          <div class="diag-card ${solved ? 'is-solved' : ''}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);">
+              <strong>${c.title}</strong>
+              <span class="status-chip ${solved ? 'is-ok' : ''}">${solved ? 'Đã xử lý ✓' : 'Chưa xử lý'}</span>
+            </div>
+            <p style="margin:0;font-size:0.875rem;color:var(--on-surface-variant);">${c.symptom}</p>
+            <div style="display:grid;gap:var(--space-xs);">${btns}</div>
+            <div id="diag-fb-${c.id}" class="dossier-meta" style="color:${solved ? 'var(--positive)' : 'var(--on-surface-variant)'};">
+              ${solved ? '✓ ' + c.explanation : ''}
+            </div>
+          </div>`;
+      }).join('');
+
+      const chip = document.getElementById('diag-status-chip');
+      if (chip) {
+        chip.textContent = `${appState.solvedDiagIds.length} / 4 ca đã xử lý`;
+        chip.className = `status-chip ${appState.solvedDiagIds.length === 4 ? 'is-ok' : ''}`;
+      }
+    }
+
+    function answerDiagCase(caseId, optIdx, btnEl) {
+      const c = DIAG_CASES.find(x => x.id === caseId);
+      if (!c) return;
+      const fbEl = document.getElementById(`diag-fb-${caseId}`);
+      if (optIdx === c.correctIdx) {
+        if (!appState.solvedDiagIds.includes(caseId)) {
+          appState.solvedDiagIds.push(caseId);
+        }
+        renderAll();
+        persistState();
+      } else {
+        if (btnEl) btnEl.classList.add('is-wrong');
+        if (fbEl) {
+          fbEl.style.color = `var(--error)`;
+          fbEl.textContent = `⚠ Hướng xử lý này sai quy chế dữ liệu ngành / TT 22/2021. Hãy chọn lại phương án chuẩn!`;
+        }
+      }
+    }
+
+    function renderErecsModule() {
+      const listEl = document.getElementById('erecs-checklist');
+      if (!listEl) return;
+      listEl.innerHTML = ERECS_ITEMS.map(item => {
+        const checked = appState.checkedErecIds.includes(item.id) ? 'checked' : '';
+        return `
+          <label class="check-item" style="justify-content:space-between;">
+            <span style="display:flex;gap:var(--space-sm);align-items:flex-start;">
+              <input type="checkbox" ${checked} onchange="toggleErecItem('${item.id}')">
+              <span><strong>${item.name}</strong></span>
+            </span>
+            <span class="dossier-meta">Tiết kiệm ~${item.hours} giờ/tháng • ${item.reams} ram/năm</span>
+          </label>`;
+      }).join('');
+
+      let totalH = 0;
+      let totalR = 0;
+      ERECS_ITEMS.forEach(item => {
+        if (appState.checkedErecIds.includes(item.id)) {
+          totalH += item.hours;
+          totalR += item.reams;
+        }
+      });
+
+      const savEl = document.getElementById('erecs-savings-text');
+      if (savEl) savEl.textContent = `Tiết kiệm ước tính: ${totalH} giờ/tháng • ${totalR} ram giấy/năm`;
+      const chip = document.getElementById('erecs-status-chip');
+      if (chip) {
+        chip.textContent = `${appState.checkedErecIds.length} / 5 nhóm đã chuyển đổi`;
+        chip.className = `status-chip ${appState.checkedErecIds.length >= 3 ? 'is-ok' : ''}`;
+      }
+    }
+
+    function toggleErecItem(id) {
+      const idx = appState.checkedErecIds.indexOf(id);
+      if (idx >= 0) appState.checkedErecIds.splice(idx, 1);
+      else appState.checkedErecIds.push(id);
+      renderAll();
+      persistState();
+    }
+
+    /* ========= STATION 3A: 72-HOUR COUNTDOWN & INCIDENTS ========= */
+    function formatClock(sec) {
+      const s = Math.max(0, sec);
+      const hrs = Math.floor(s / 3600);
+      const mins = Math.floor((s % 3600) / 60);
+      const rem = s % 60;
+      return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function startCountdownTimer() {
+      if (countdownTimerId !== null) return;
+      appState.countdownActive = true;
+      countdownTimerId = window.setInterval(function () {
+        if (!appState.countdownActive) return;
+        appState.countdownSeconds = Math.max(0, appState.countdownSeconds - 17);
+        const clk = document.getElementById('countdown-clock');
+        if (clk) clk.textContent = formatClock(appState.countdownSeconds);
+      }, 1000);
+    }
+
+    function stopCountdownTimer() {
+      appState.countdownActive = false;
+      if (countdownTimerId !== null) {
+        clearInterval(countdownTimerId);
+        countdownTimerId = null;
+      }
+    }
+
+    function renderIncidentsModule() {
+      const clk = document.getElementById('countdown-clock');
+      const stateLabel = document.getElementById('countdown-state-label');
+      if (clk) clk.textContent = formatClock(appState.countdownSeconds);
+
+      const currentDone = (appState.incidentStepsDone[appState.activeIncidentId] || []).length === 3;
+      if (stateLabel) {
+        if (currentDone) {
+          stateLabel.textContent = `ĐÃ BÁO CÁO ĐÚNG HẠN < 72 GIỜ ✓`;
+        } else if (appState.countdownActive) {
+          stateLabel.textContent = `ĐANG ĐẾM NGƯỢC SỰ CỐ NĐ 13/2023…`;
+        } else {
+          stateLabel.textContent = `ĐỒNG HỒ SẴN SÀNG`;
+        }
+      }
+
+      const tabsWrap = document.getElementById('incident-tabs');
+      if (tabsWrap) {
+        tabsWrap.innerHTML = INCIDENTS.map(inc => {
+          const doneCount = (appState.incidentStepsDone[inc.id] || []).length;
+          const isRes = doneCount === 3;
+          const isAct = appState.activeIncidentId === inc.id;
+          return `
+            <button type="button" class="incident-tab ${isAct ? 'is-active' : ''} ${isRes ? 'is-resolved' : ''}" onclick="selectIncident('${inc.id}')">
+              <span class="dossier-meta">${doneCount}/3 bước</span>
+              <strong>${inc.title}</strong>
+            </button>`;
+        }).join('');
+      }
+
+      const ws = document.getElementById('incident-workspace');
+      const activeInc = INCIDENTS.find(i => i.id === appState.activeIncidentId) || INCIDENTS[0];
+      const doneArr = appState.incidentStepsDone[activeInc.id] || [];
+      if (ws) {
+        const stepsHtml = activeInc.steps.map((stText, idx) => {
+          const isStepDone = doneArr.includes(idx);
+          const needsPrincipal = idx === 2;
+          const allowed = !needsPrincipal || appState.currentRole === 'hieu_truong';
+
+          let actionControl = ``;
+          if (isStepDone) {
+            actionControl = `<span class="status-chip is-ok">Đã thực hiện ✓</span>`;
+          } else if (!allowed) {
+            actionControl = `<button type="button" class="btn btn-accent btn-sm" onclick="switchRole('hieu_truong')">🔒 Cần Hiệu trưởng ký báo cáo 72h</button>`;
+          } else {
+            actionControl = `<button type="button" class="btn btn-primary btn-sm" onclick="completeIncidentStep('${activeInc.id}', ${idx})">Thực hiện bước ${idx + 1}</button>`;
+          }
+
+          return `
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-sm);padding:var(--space-sm);background:var(--surface-container-low);border:var(--card-border);border-radius:var(--rounded);">
+              <span style="flex:1 1 320px;"><strong>Bước ${idx + 1}:</strong> ${stText}</span>
+              ${actionControl}
+            </div>`;
+        }).join('');
+
+        ws.innerHTML = `
+          <div style="display:grid;gap:var(--space-sm);">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-xs);">
+              <strong>${activeInc.title}</strong>
+              <span class="status-chip is-err">${activeInc.severity}</span>
+            </div>
+            <p style="margin:0;">${activeInc.desc}</p>
+            <div style="display:grid;gap:var(--space-xs);">${stepsHtml}</div>
+          </div>`;
+      }
+
+      const resolvedTotal = INCIDENTS.filter(inc => (appState.incidentStepsDone[inc.id] || []).length === 3).length;
+      const chip = document.getElementById('incident-status-chip');
+      if (chip) {
+        chip.textContent = `${resolvedTotal} / 4 kịch bản đã xử lý`;
+        chip.className = `status-chip ${resolvedTotal >= 2 ? 'is-ok' : ''}`;
+      }
+    }
+
+    function selectIncident(incId) {
+      appState.activeIncidentId = incId;
+      startCountdownTimer();
+      renderIncidentsModule();
+      persistState();
+    }
+
+    function completeIncidentStep(incId, stepIdx) {
+      if (stepIdx === 2 && appState.currentRole !== 'hieu_truong') return;
+      startCountdownTimer();
+      if (!appState.incidentStepsDone[incId]) appState.incidentStepsDone[incId] = [];
+      if (!appState.incidentStepsDone[incId].includes(stepIdx)) {
+        appState.incidentStepsDone[incId].push(stepIdx);
+      }
+      if (appState.incidentStepsDone[incId].length === 3) {
+        stopCountdownTimer();
+      }
+      renderAll();
+      persistState();
+    }
+
+    /* ========= STATION 3B & 3C: SECURITY & ACCESS MATRIX ========= */
+    function renderSecurityAndMatrix() {
+      const grid = document.getElementById('security-toggles-grid');
+      if (grid) {
+        grid.innerHTML = SECURITY_RULES.map(rule => {
+          const isOn = appState.securityEnabledIds.includes(rule.id);
+          return `
+            <div class="toggle-card ${isOn ? 'is-on' : ''}">
+              <div>
+                <strong>${rule.title}</strong>
+                <div style="font-size:0.84rem;color:var(--on-surface-variant);margin-top:2px;">${rule.desc}</div>
+              </div>
+              <button type="button" class="btn ${isOn ? 'btn-positive' : 'btn-secondary'} btn-sm" onclick="toggleSecurityRule('${rule.id}')">
+                ${isOn ? 'Đã bật ✓' : 'Kích hoạt'}
+              </button>
+            </div>`;
+        }).join('');
+      }
+
+      const secPct = Math.round((appState.securityEnabledIds.length / SECURITY_RULES.length) * 100);
+      const secChip = document.getElementById('sec-score-chip');
+      if (secChip) {
+        secChip.textContent = `Mức bảo mật: ${secPct}%`;
+        secChip.className = `status-chip ${secPct === 100 ? 'is-ok' : (secPct >= 50 ? 'is-warn' : 'is-err')}`;
+      }
+
+      // Offboarding Alert
+      const offAlert = document.getElementById('offboarding-alert');
+      const revChip = document.getElementById('revoke-status-chip');
+      if (offAlert) {
+        if (appState.departingRevoked) {
+          offAlert.className = `inline-alert is-ok`;
+          offAlert.innerHTML = `<span><strong>✓ Đã thu hồi quyền ngay trong ngày!</strong> Toàn bộ tài khoản SMAS, Google Drive dùng chung và quyền Admin Fanpage của cô Nguyễn Thị H. đã được khóa an toàn.</span>`;
+        } else {
+          const isPrincipal = appState.currentRole === 'hieu_truong';
+          offAlert.className = `inline-alert is-err`;
+          offAlert.innerHTML = `
+            <div><strong>⚠ Cảnh báo Rủi ro Nội bộ:</strong> Cô <strong>Nguyễn Thị H.</strong> (GVBM Ngữ văn, Phó Admin Fanpage) đã chuyển công tác từ hôm nay nhưng tài khoản SIS, Drive và Fanpage <strong>vẫn đang hoạt động</strong>!</div>
+            ${isPrincipal
+              ? `<button type="button" class="btn btn-danger" onclick="revokeDepartingStaff()">Thu hồi quyền ngay trong ngày</button>`
+              : `<button type="button" class="btn btn-accent btn-sm" onclick="switchRole('hieu_truong')">🔒 Đổi sang Hiệu trưởng để thu hồi quyền</button>`}`;
+        }
+      }
+      if (revChip) {
+        revChip.textContent = appState.departingRevoked ? `Đã thu hồi quyền trong ngày ✓` : `Chưa thu hồi tài khoản cũ`;
+        revChip.className = `status-chip ${appState.departingRevoked ? 'is-ok' : 'is-err'}`;
+      }
+
+      // Access Matrix Table highlight active role column
+      const ths = document.querySelectorAll('#access-matrix-table thead th[data-col-role]');
+      ths.forEach(th => {
+        th.classList.toggle('matrix-highlight', th.dataset.colRole === appState.currentRole);
+      });
+
+      const tbody = document.getElementById('access-matrix-tbody');
+      if (tbody) {
+        const roleKeys = [`hieu_truong`, `pho_ht`, `van_thu`, `ke_toan`, `gvcn`, `gvbm`];
+        tbody.innerHTML = ACCESS_MATRIX.map(row => {
+          const cells = roleKeys.map(rk => {
+            const hl = rk === appState.currentRole ? 'matrix-highlight' : '';
+            return `<td class="${hl}">${row.perms[rk]}</td>`;
+          }).join('');
+          return `<tr><td><strong>${row.system}</strong></td>${cells}</tr>`;
+        }).join('');
+      }
+    }
+
+    function toggleSecurityRule(ruleId) {
+      const idx = appState.securityEnabledIds.indexOf(ruleId);
+      if (idx >= 0) appState.securityEnabledIds.splice(idx, 1);
+      else appState.securityEnabledIds.push(ruleId);
+      renderAll();
+      persistState();
+    }
+
+    function revokeDepartingStaff() {
+      if (appState.currentRole !== 'hieu_truong') return;
+      appState.departingRevoked = true;
+      renderAll();
+      persistState();
+    }
+
+    /* ========= STATION 3D: CYBERBULLYING 4-LINK FLOWCHART ========= */
+    function renderCyberChain() {
+      const grid = document.getElementById('cyber-chain-grid');
+      if (!grid) return;
+
+      grid.innerHTML = appState.cyberOrder.map((cid, idx) => {
+        const link = CYBER_LINKS_CORRECT.find(l => l.id === cid) || CYBER_LINKS_CORRECT[0];
+        const isCorrectPos = appState.cyberVerified && cid === CYBER_LINKS_CORRECT[idx].id;
+        return `
+          <div class="chain-slot ${isCorrectPos ? 'is-valid' : ''}">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="dossier-pill">MẮT XÍCH ${idx + 1}</span>
+              <div style="display:flex;gap:4px;">
+                <button type="button" class="btn btn-secondary btn-sm" ${idx === 0 ? 'disabled' : ''} onclick="moveCyberLink(${idx}, -1)" aria-label="Đưa lên">◀</button>
+                <button type="button" class="btn btn-secondary btn-sm" ${idx === 3 ? 'disabled' : ''} onclick="moveCyberLink(${idx}, 1)" aria-label="Đưa xuống">▶</button>
+              </div>
+            </div>
+            <strong style="margin-top:var(--space-xs);">${link.title}</strong>
+            <div class="dossier-meta" style="color:var(--secondary);">${link.role}</div>
+            <p style="margin:0;font-size:0.84rem;color:var(--on-surface-variant);">${link.desc}</p>
+          </div>`;
+      }).join('');
+
+      const chip = document.getElementById('chain-status-chip');
+      if (chip) {
+        chip.textContent = appState.cyberVerified ? `Lưu đồ 4 mắt xích chuẩn ✓` : `Chưa sắp xếp đúng thứ tự`;
+        chip.className = `status-chip ${appState.cyberVerified ? 'is-ok' : ''}`;
+      }
+    }
+
+    function moveCyberLink(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= appState.cyberOrder.length) return;
+      const arr = [...appState.cyberOrder];
+      const tmp = arr[idx];
+      arr[idx] = arr[target];
+      arr[target] = tmp;
+      appState.cyberOrder = arr;
+      appState.cyberVerified = false;
+      renderAll();
+      persistState();
+    }
+
+    function shuffleCyberChain() {
+      appState.cyberOrder = [`c3`, `c1`, `c4`, `c2`];
+      appState.cyberVerified = false;
+      const fb = document.getElementById('chain-feedback');
+      if (fb) fb.className = `inline-alert is-info`;
+      renderAll();
+      persistState();
+    }
+
+    function verifyCyberChain() {
+      const expected = [`c1`, `c2`, `c3`, `c4`];
+      const ok = appState.cyberOrder.every((cid, idx) => cid === expected[idx]);
+      const fb = document.getElementById('chain-feedback');
+      if (ok) {
+        appState.cyberVerified = true;
+        if (fb) {
+          fb.className = `inline-alert is-ok`;
+          fb.innerHTML = `<span><strong>✓ Chính xác tuyệt đối!</strong> Quy trình 4 mắt xích chuẩn TT 18/2026: GVCN → Tổ Tư vấn tâm lý → Gia đình → Tổng đài 111 &amp; Công an địa phương.</span>`;
+        }
+      } else {
+        appState.cyberVerified = false;
+        if (fb) {
+          fb.className = `inline-alert is-err`;
+          fb.innerHTML = `<span><strong>⚠ Thứ tự mắt xích chưa chuẩn!</strong> Gợi ý: Phải đi từ người gần học sinh nhất (GVCN) → Chuyên môn tâm lý trường → Gia đình → Cơ quan bảo vệ trẻ em 111.</span>
+          <div style="display:flex;gap:var(--space-xs);"><button type="button" class="btn btn-primary btn-sm" onclick="verifyCyberChain()">Kiểm tra lại</button></div>`;
+        }
+      }
+      renderAll();
+      persistState();
+    }
+
+    /* ========= PEER REVIEW RUBRIC ========= */
+    function switchPeerTarget(val) {
+      appState.peerTarget = val;
+      if (val === 'group_a') {
+        appState.rubricScores = [8, 5, 7];
+      } else if (val === 'group_b') {
+        appState.rubricScores = [9, 9.5, 9];
+      } else {
+        appState.rubricScores = [8.5, 9, 8.5];
+      }
+      renderPeerReview();
+      renderExportPreview();
+      persistState();
+    }
+
+    function syncRubricFromSlider(idx, val) {
+      const num = Math.min(10, Math.max(0, parseFloat(val) || 0));
+      appState.rubricScores[idx] = num;
+      const numInput = document.getElementById(`rubric-num-${idx}`);
+      if (numInput) numInput.value = num;
+      renderRubricSummary();
+      renderExportPreview();
+      persistState();
+    }
+
+    function syncRubricFromNumber(idx, val) {
+      const num = Math.min(10, Math.max(0, parseFloat(val) || 0));
+      appState.rubricScores[idx] = num;
+      const sliderInput = document.getElementById(`rubric-slider-${idx}`);
+      if (sliderInput) sliderInput.value = num;
+      renderRubricSummary();
+      renderExportPreview();
+      persistState();
+    }
+
+    function updatePeerNotes() {
+      const sEl = document.getElementById('peer-strengths');
+      const iEl = document.getElementById('peer-improvements');
+      if (sEl) appState.peerStrengths = sEl.value;
+      if (iEl) appState.peerImprovements = iEl.value;
+      renderExportPreview();
+      persistState();
+    }
+
+    function renderRubricSummary() {
+      const s = appState.rubricScores;
+      const total = (s[0] * 0.30) + (s[1] * 0.30) + (s[2] * 0.40);
+      const rounded = total.toFixed(2);
+      const scoreChip = document.getElementById('rubric-score-chip');
+      const gradeChip = document.getElementById('rubric-grade-chip');
+      if (scoreChip) scoreChip.textContent = `Điểm trọng số: ${rounded} / 10`;
+      if (gradeChip) {
+        if (total >= 8.5) {
+          gradeChip.textContent = `Xếp loại: Xuất sắc`;
+          gradeChip.className = `status-chip is-ok`;
+        } else if (total >= 6.5) {
+          gradeChip.textContent = `Xếp loại: Đạt yêu cầu`;
+          gradeChip.className = `status-chip is-warn`;
+        } else {
+          gradeChip.textContent = `Cần hoàn thiện thêm`;
+          gradeChip.className = `status-chip is-err`;
+        }
+      }
+      return rounded;
+    }
+
+    function renderPeerReview() {
+      const sel = document.getElementById('peer-target-select');
+      if (sel) sel.value = appState.peerTarget;
+
+      const dossier = document.getElementById('peer-sample-dossier');
+      if (dossier) dossier.innerHTML = PEER_DOSSIERS[appState.peerTarget] || PEER_DOSSIERS.self;
+
+      for (let i = 0; i < 3; i++) {
+        const sl = document.getElementById(`rubric-slider-${i}`);
+        const nm = document.getElementById(`rubric-num-${i}`);
+        if (sl) sl.value = appState.rubricScores[i];
+        if (nm) nm.value = appState.rubricScores[i];
+      }
+
+      const sEl = document.getElementById('peer-strengths');
+      const iEl = document.getElementById('peer-improvements');
+      if (sEl && sEl.value !== appState.peerStrengths) sEl.value = appState.peerStrengths;
+      if (iEl && iEl.value !== appState.peerImprovements) iEl.value = appState.peerImprovements;
+
+      renderRubricSummary();
+    }
+
+    /* ========= EXPORT LMS PORTFOLIO ========= */
+    function updateExportMeta() {
+      const sch = document.getElementById('export-school');
+      const aut = document.getElementById('export-author');
+      if (sch) appState.exportSchool = sch.value;
+      if (aut) appState.exportAuthor = aut.value;
+      renderExportPreview();
+      persistState();
+    }
+
+    function buildPortfolioDraftText() {
+      const prog = computeProgress();
+      const s = appState.rubricScores;
+      const weighted = ((s[0] * 0.30) + (s[1] * 0.30) + (s[2] * 0.40)).toFixed(2);
+      const todoList = appState.kanbanCards.filter(c => c.col === 'todo').map(c => `  - [Cần làm] ${c.title} (${ROLES[c.owner]?.label || c.owner})`).join('\n');
+      const doingList = appState.kanbanCards.filter(c => c.col === 'doing').map(c => `  - [Đang làm] ${c.title} (${ROLES[c.owner]?.label || c.owner})`).join('\n');
+      const doneList = appState.kanbanCards.filter(c => c.col === 'done').map(c => `  - [Hoàn thành] ${c.title} (${ROLES[c.owner]?.label || c.owner})`).join('\n');
+      const erecList = ERECS_ITEMS.filter(e => appState.checkedErecIds.includes(e.id)).map(e => `  + ${e.name}`).join('\n');
+
+      return `====================================================================
+HỒ SƠ NỘP LMS NGÀY 2 — QUẢN TRỊ TINH GỌN, DỮ LIỆU CHUẨN & AN TOÀN SỐ
+Đơn vị: ${appState.exportSchool || 'Trường THCS'}
+Người thực hiện: ${appState.exportAuthor || 'Cán bộ quản lý THCS'}
+Tiến độ thực hành mô phỏng: ${prog.pct}% (${prog.totalDone}/12 nhiệm vụ)
+====================================================================
+
+[SẢN PHẨM 3] BẢNG ĐIỀU HÀNH KANBAN HỌC KỲ II & QUY TRÌNH TINH GỌN
+1. Lãng phí hành chính đã cắt bỏ: ${appState.leanWastes.length}/7 mục | SOP chuẩn hóa: ${appState.leanSops.length}/3 | Số hóa eOffice: ${appState.leanDigitized ? 'ĐÃ KÍCH HOẠT' : 'Chưa kích hoạt'}
+2. Luồng văn bản eOffice 4 khâu (NĐ 30/2020): ${appState.eofficeCompletedSteps.length}/4 khâu | Chữ ký số: ${appState.signingMode === 'remote' ? 'Remote Signing (SmartCA/MySign)' : 'USB Token'}
+3. Ghép cặp KPIs minh chứng số tự nhiên: ${KPI_ITEMS.filter(k => appState.kpiPairs[k.id] === k.correct).length}/4 cặp chuẩn
+4. Trạng thái Bảng điều hành Kanban Học kỳ II THCS:
+${todoList || '  (Trống)'}
+${doingList || '  (Trống)'}
+${doneList || '  (Trống)'}
+
+[SẢN PHẨM 4] DỮ LIỆU LÀM SẠCH ĐỀ ÁN 06 & DỰ THẢO QUY CHẾ BẢO MẬT (NĐ 13/2023)
+1. Kết quả làm sạch dữ liệu chuẩn Đúng – Đủ – Sạch – Sống: ${appState.fixedRowIds.length}/${INITIAL_SHEET_ROWS.length} hồ sơ đã chuẩn hóa
+2. Giải quyết 04 tình huống thực tế THCS: ${appState.solvedDiagIds.length}/4 ca đạt chuẩn
+3. Danh mục hồ sơ chuyên môn điện tử thay thế sổ giấy:
+${erecList || '  (Chưa đánh dấu danh mục)'}
+4. An toàn thông tin & Phòng thủ 72 giờ (NĐ 13/2023/NĐ-CP):
+   - Xử lý kịch bản tấn công mạng: ${prog.resolvedIncidents}/4 kịch bản
+   - Cấu hình 4 nguyên tắc vàng (2FA, 3-2-1, Tách Wi-Fi, Không Crack): ${appState.securityEnabledIds.length}/4
+   - Thu hồi quyền nhân sự chuyển công tác trong ngày: ${appState.departingRevoked ? 'ĐÃ THU HỒI' : 'CHƯA THU HỒI'}
+   - Lưu đồ 4 mắt xích chống bắt nạt trực tuyến (TT 18/2026): ${appState.cyberVerified ? 'GVCN -> Tổ TVTL -> Gia đình -> Tổng đài 111 (ĐẠT)' : 'Chưa hoàn tất'}
+
+[PHIẾU SOI CHÉO RUBRIC]
+- Đối tượng đánh giá: ${appState.peerTarget}
+- Điểm trọng số (30% Tiến độ - 30% Pháp lý - 40% Thực tế THCS): ${weighted} / 10
+- Điểm sáng: ${appState.peerStrengths || '(Chưa ghi chú)'}
+- Khuyến nghị: ${appState.peerImprovements || '(Chưa ghi chú)'}`;
+    }
+
+    function buildCleanCsvText() {
+      const fixedSet = new Set(appState.fixedRowIds);
+      const header = `Ma_HS,Ho_va_Ten,Ngay_Sinh,Ma_Dinh_Danh_De_An_06,SDT_Phu_Huynh,Trang_Thai,Tinh_Trang_Chuan_Hoa`;
+      const rows = INITIAL_SHEET_ROWS.map(r => {
+        const isF = fixedSet.has(r.id);
+        const cols = [
+          r.id,
+          isF ? r.cleanName : r.name,
+          isF ? r.cleanDob : r.dob,
+          isF ? r.cleanPid : r.pid,
+          isF ? r.cleanPhone : r.phone,
+          isF ? r.cleanStatus : r.status,
+          isF ? `DAT_CHUAN_${r.pillar}` : `CAN_XU_LY`
+        ];
+        return cols.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+      });
+      return `${header}\n${rows.join('\n')}`;
+    }
+
+    function renderExportPreview() {
+      const sch = document.getElementById('export-school');
+      const aut = document.getElementById('export-author');
+      if (sch && sch.value !== appState.exportSchool) sch.value = appState.exportSchool;
+      if (aut && aut.value !== appState.exportAuthor) aut.value = appState.exportAuthor;
+      const pre = document.getElementById('export-preview');
+      if (pre) pre.textContent = buildPortfolioDraftText();
+    }
+
+    function triggerDownloadSafe(content, contentType, filename) {
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: contentType,
+          encoding: 'UTF-8',
+          filename: filename
+        });
+      } else {
+        const blob = new Blob([content], { type: `${contentType};charset=utf-8` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function downloadLmsPortfolio() {
+      const txt = buildPortfolioDraftText();
+      triggerDownloadSafe(txt, 'text/plain', 'San_Pham_3_va_4_Ngay2_THCS.txt');
+      const toast = document.getElementById('export-toast');
+      if (toast) toast.textContent = `✓ Đã tải xuống San_Pham_3_va_4_Ngay2_THCS.txt`;
+    }
+
+    function downloadCleanCsv() {
+      const csv = '\uFEFF' + buildCleanCsvText();
+      triggerDownloadSafe(csv, 'text/csv', 'Du_Lieu_Sach_De_An_06_THCS.csv');
+      const toast = document.getElementById('export-toast');
+      if (toast) toast.textContent = `✓ Đã tải xuống Du_Lieu_Sach_De_An_06_THCS.csv`;
+    }
+
+    /* ========= MASTER RENDER & INIT ========= */
+    function renderAll() {
+      renderCommandCenter();
+      renderLeanModule();
+      renderEofficeModule();
+      renderKpiModule();
+      renderKanbanModule();
+      renderArchAndDe06();
+      renderSheetLab();
+      renderDiagCards();
+      renderErecsModule();
+      renderIncidentsModule();
+      renderSecurityAndMatrix();
+      renderCyberChain();
+      renderPeerReview();
+      renderExportPreview();
+    }
+
+    async function initApp() {
+      const saved = await loadPersistedState();
+      if (saved && typeof saved === 'object') {
+        appState = { ...createDefaultState(), ...saved };
+      }
+      renderAll();
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
